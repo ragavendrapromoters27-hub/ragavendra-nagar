@@ -10,7 +10,7 @@ Vite + Three.js. All client content is in `public/data/`; `src/` has no client t
 | Change plot sizes | `review/plot-sheet-confirmed.csv` and `EDGES` in `tools/build-layout.mjs`, then `npm run layout` |
 | Change the real buildings around the site | `tools/buildings.mjs` (traced from the drone photos), then `npm run layout` |
 | Refresh the surroundings | `node tools/surroundings/osm.mjs` (OpenStreetMap) |
-| Turn on Map View | set `VITE_GMAPS_KEY`, then check the position with `?calibrate` and set `groundAltitudeM` in `map.json` (296 is an estimate) |
+| Turn on Map View | set `VITE_GMAPS_KEY`, then check the position with `?calibrate`. The ground heights in `map.json` (`groundAltitudeM`, `ground`) were sampled from Google's 3D map |
 | Build | `npm run build` -> `dist/` |
 
 `review/` holds client documents and is not committed. `localRoads` in `tools/build-layout.mjs` (the small streets beside

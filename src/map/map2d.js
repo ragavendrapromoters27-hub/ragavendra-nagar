@@ -12,7 +12,7 @@ export async function build2D(el, ctx) {
   let geo = ctx.geo();
   const ar = areaBox(geo);
   const map = new GMap(d, {
-    center: startLL(geo), zoom: 15, mapTypeId: S.map.mapType.toLowerCase(), tilt: 0, gestureHandling: 'greedy',
+    center: startLL(geo), zoom: 19, mapTypeId: S.map.mapType.toLowerCase(), tilt: 0, gestureHandling: 'greedy',
     streetViewControl: false, fullscreenControl: false, mapTypeControl: false, clickableIcons: false,
     ...(ar ? { restriction: { latLngBounds: { north: ar.north, south: ar.south, east: ar.east, west: ar.west }, strictBounds: false }, minZoom: 14 } : {}),
   });
@@ -21,7 +21,7 @@ export async function build2D(el, ctx) {
   const add = x => { items.push(x); return x; };
   const P = pts => pts.map(([x, z]) => geo.ll(x, z));
   // plot numbers only when zoomed in (hundreds of markers would cover the map)
-  // (opens about 3 km across; park / temple / road labels only from zoom 16 in)
+  // (opens close in on the layout; park / temple / road labels only from zoom 16 in)
   let otherMarkers = [];
   const showNums = () => { const z = map.getZoom(); plotMarkers.forEach(m => m.setVisible(z >= 18)); otherMarkers.forEach(m => m.setVisible(z >= 16)); };
   map.addListener('zoom_changed', showNums);
@@ -66,8 +66,8 @@ export async function build2D(el, ctx) {
     select(n) { sel = n; G.recolor(); },
     flyPlot(n) { const p = plot(n); if (p && geo) { map.panTo(geo.ll(p.c[0], p.c[1])); map.setZoom(20); } },
     jumpPlot(n) { G.flyPlot(n); },
-    home() { if (geo) { const [cx, cz] = centre(); map.panTo(geo.ll(cx, cz)); map.setZoom(15); } },
-    top() { if (geo) { const [cx, cz] = centre(); map.panTo(geo.ll(cx, cz)); map.setZoom(17); } },
+    home() { if (geo) { const [cx, cz] = centre(); map.panTo(geo.ll(cx, cz)); map.setZoom(19); } },
+    top() { if (geo) { const [cx, cz] = centre(); map.panTo(geo.ll(cx, cz)); map.setZoom(19); } },
     goTo(lat, lng) { map.panTo({ lat, lng }); map.setZoom(17); },
     setType(t) { map.setMapTypeId(t.toLowerCase()); },
     pin(lat, lng) { pin && pin.setMap(null); pin = new Marker({ map, position: { lat, lng }, zIndex: 9 }); },

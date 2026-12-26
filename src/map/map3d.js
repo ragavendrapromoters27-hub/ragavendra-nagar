@@ -8,12 +8,16 @@ import { CAL, centre, entrance, svgLabel, labelList, areaBox, startLL, isTall, h
 import { DG } from './geo.js';
 import { makePointers, safeRect } from '../scene/pointers.js';
 
-// The map opens about 3.5 km out, so the villages, highway and railway around the site are in view; the layout
-// itself is picked out by its yellow boundary and a big name tag. Park / temple / road labels only appear when
-// zoomed in (closer than DETAIL_R), and landmarks that are off screen get an arrow at the screen edge.
+// The map opens close in, with the whole layout filling the free part of the screen so every plot can be seen.
+// Landmarks that are off screen get an arrow at the screen edge. Zooming out goes to about farRange(), where the
+// villages, highway and railway are in view and the layout is picked out by its yellow boundary and a big name tag.
+// Park / temple / road labels only appear when zoomed in (closer than DETAIL_R).
 const START_TILT = 40;
-const startRange = () => Math.max(3500, homeRange()) * (isTall() ? 1.25 : 1);
-const DETAIL_R = 1500;
+/** how much further out to stand so the site fits the free area instead of the whole screen */
+const fitFree = (w = innerWidth, h = innerHeight) => { const R = safeRect(); return Math.min(1.8, Math.max(1, h / (R.b - R.t), w / (R.r - R.l))); };
+const startRange = () => siteSpan() * (isTall() ? 4.6 : 2.5) * fitFree();
+const farRange = () => Math.max(3500, homeRange()) * (isTall() ? 1.25 : 1);
+const DETAIL_R = 800;
 
 /** The site's name banner (an SVG picture: Google's 3D markers take SVG, not HTML). */
 function banner(P) {
@@ -49,7 +53,7 @@ export async function build3D(el, ctx) {
     center: { ...startLL(geo), altitude: GA }, range: geo ? startRange() : 1500, tilt: geo ? START_TILT : 0, heading: geo ? geo.view : 0, mode: LM.mapType,
     // Google keeps the camera itself (not the spot it looks at) inside the bounds, and from far out the camera
     // stands a couple of km back from the site: the box allows for that.
-    ...(ar ? { bounds: grow(ar, startRange() * 1.35 * 0.8), maxAltitude: GA + startRange() * 1.4 } : {}),
+    ...(ar ? { bounds: grow(ar, farRange() * 1.35 * 0.8), maxAltitude: GA + farRange() * 1.4 } : {}),
   });
   // Google's own buttons (compass, full screen) would sit under ours; the page has its own compass, Fit / Top / Rotate.
   // The Google logo and terms stay, as Google requires.
@@ -63,6 +67,9 @@ export async function build3D(el, ctx) {
 
   let items = [], sel = null, selEl = null, mdl = null, numEl = null, turn = 0, pin = null, useModel = !!Model3DElement, orbitT = null, orbitOn = false, rotH = 0, rotT = 0;
   const add = x => { map.appendChild(x); items.push(x); return x; };
+  // for things only shown from far out: put on the map by setDetail (Google leaves the banner's line behind when a
+  // marker is added and taken off again straight away)
+  const addLater = x => { items.push(x); return x; };
   // The model is anchored at GA + 0.6 m and bent to follow map.json "ground" (see ground.js); labels and the
   // boundary line sit the same 0.6 m above the ground at their own spot.
   const H0 = GA + 0.6;
@@ -148,7 +155,7 @@ export async function build3D(el, ctx) {
     pullBack();
   });
   setTimeout(() => { ready = true; }, 6000);
-  const maxRange = () => startRange() * 1.35;
+  const maxRange = () => farRange() * 1.35;
   // the ground spot the camera looks at (Google sometimes reports a far view as "range 0, centre lifted up into
   // the air": then the spot is worked out from the height and the tilt)
   const lookAt = () => {
@@ -177,7 +184,7 @@ export async function build3D(el, ctx) {
       const maxR = maxRange();
       if (!L.lifted && L.r > maxR) map.range = maxR;   // a wall when zooming out
       const rr = Math.min(L.r, maxR), { d } = fromSite(L);
-      const away = rr > startRange() * 1.15 || d > Math.max(siteSpan() * 1.6, rr * 0.45);
+      const away = rr > DETAIL_R || d > Math.max(siteSpan() * 1.6, rr * 0.45);
       emit('mapAway', away);
       setDetail(rr < DETAIL_R, rr >= DETAIL_R || away);
       if (useModel) { setLift(liftFor(rr)); turnNumbers(); }
@@ -234,7 +241,7 @@ export async function build3D(el, ctx) {
     id: 'lmkMap', changed: () => watch(),
     // the landmarks, and the site itself (its pointer shows while the site is off screen; a tap goes back to it)
     marks: [...(S.landmarks || []), { text: S.project.name || 'Site', short: '◎ ' + (S.project.name || 'Site'), cls: 'site', x: centre()[0], z: centre()[1], onTap: () => G.home() }],
-    near: () => (+map.range || 0) < startRange() * 0.5,
+    near: () => (+map.range || 0) < startRange() * 0.6,
     project: it => project(it.x, it.z),
     // a landmark counts as seen only inside the free area, as in the 3D view: a label under the buttons, the footer or
     // the side panel gets its arrow too. (Desktop: down to the map buttons; the contact buttons on the right are a
@@ -260,8 +267,6 @@ export async function build3D(el, ctx) {
     V.center = { lat: c.lat + n / 111320, lng: c.lng + e / (111320 * Math.cos(c.lat * DG)), altitude: c.altitude ?? GA };
     return Math.hypot(tx - p.x, ty - p.y);
   };
-  // how much further out to stand so the site fits the free area instead of the whole screen
-  const fitFree = () => { const R = safeRect(); return Math.min(1.8, Math.max(1, vh() / (R.b - R.t), vw() / (R.r - R.l))); };
   const startCam = () => {
     const [cx, cz] = centre(), V = { center: { ...geo.ll(cx, cz), altitude: GA }, range: startRange(), tilt: START_TILT, heading: geo.view };
     for (let i = 0; i < 4; i++) aim(V);
@@ -324,14 +329,14 @@ export async function build3D(el, ctx) {
         // the site's name on a banner floating above the far edge of the layout, on a thin line down to it,
         // so it never covers the plots (seen from far out)
         // (a tap on it goes back to the opening view)
-        nameMk = add(new (Marker3DInteractiveElement || Marker3DElement)({ position: bannerAt(+map.heading || geo.view), altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, drawsWhenOccluded: true }));
+        nameMk = addLater(new (Marker3DInteractiveElement || Marker3DElement)({ position: bannerAt(+map.heading || geo.view), altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, drawsWhenOccluded: true }));
         Marker3DInteractiveElement && nameMk.addEventListener('gmp-click', () => G.home());
         const tp = document.createElement('template');
         tp.innerHTML = banner(S.project);
         nameMk.appendChild(tp);
         farOnly.push(nameMk);
         // a wide soft glow along the boundary, so the layout stands out from far out
-        farOnly.push(glowLine = add(new Polyline3DElement({ path: gPath(), altitudeMode: 'RELATIVE_TO_GROUND', strokeColor: 'rgba(255, 214, 40, 0.45)', strokeWidth: isTall() ? 9 : 14, drawsOccludedSegments: true })));
+        farOnly.push(glowLine = addLater(new Polyline3DElement({ path: gPath(), altitudeMode: 'RELATIVE_TO_GROUND', strokeColor: 'rgba(255, 214, 40, 0.45)', strokeWidth: isTall() ? 9 : 14, drawsOccludedSegments: true })));
         // villages, highway, railway around the site, with their distance (as in the 3D view)
         (S.landmarks || []).forEach(l => {
           const road = /\broad\b/.test(l.cls), vil = /village/.test(l.cls), major = /\bmajor\b/.test(l.cls), col = /\bcollege\b/.test(l.cls);
@@ -359,7 +364,7 @@ export async function build3D(el, ctx) {
     /** straight back to the opening view, with no flight (used when switching between 3D View and Map View) */
     reset() { if (geo) { stopOrbit(); try { map.stopCameraAnimation(); } catch { /* none */ } setCam(startCam()); } },
     home() { if (geo) { const V = startCam(); cam(V.center, V.range, V.tilt, V.heading); } },
-    top() { if (geo) { const V = { center: { ...home(), altitude: GA }, range: siteSpan() * (isTall() ? 3.6 : 2.6) * fitFree(), tilt: 0, heading: geo.north }; for (let i = 0; i < 3; i++) aim(V); cam(V.center, V.range, 0, geo.north); } },
+    top() { if (geo) { const V = { center: { ...home(), altitude: GA }, range: siteSpan() * (isTall() ? 3.6 : 2.6) * fitFree(vw(), vh()), tilt: 0, heading: geo.north }; for (let i = 0; i < 3; i++) aim(V); cam(V.center, V.range, 0, geo.north); } },
     orbit() {
       if (!geo) return;
       if (orbitOn) return stopOrbit();
