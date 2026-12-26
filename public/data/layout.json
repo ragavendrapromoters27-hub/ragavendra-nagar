@@ -1618,7 +1618,7 @@
  "cameras": {
   "aerial": {
    "label": "Aerial 3D",
-   "pos": [-27, 68, 69.22],
+   "pos": [-34, 85, 86.22],
    "target": [0, 0, 1.22]
   },
   "top": {

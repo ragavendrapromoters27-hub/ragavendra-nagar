@@ -15,7 +15,7 @@ import { makePointers, safeRect } from '../scene/pointers.js';
 const START_TILT = 40;
 /** how much further out to stand so the site fits the free area instead of the whole screen */
 const fitFree = (w = innerWidth, h = innerHeight) => { const R = safeRect(); return Math.min(1.8, Math.max(1, h / (R.b - R.t), w / (R.r - R.l))); };
-const startRange = () => siteSpan() * (isTall() ? 4.6 : 2.5) * fitFree();
+const startRange = () => siteSpan() * (isTall() ? 5.7 : 3.1) * fitFree();
 const farRange = () => Math.max(3500, homeRange()) * (isTall() ? 1.25 : 1);
 const DETAIL_R = 800;
 

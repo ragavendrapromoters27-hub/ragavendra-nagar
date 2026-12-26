@@ -96,7 +96,7 @@ const layout = {
     { label: 'Turf', p: px(890, 478), wide: true }, { label: 'Park', p: px(425, 250), wide: true },
     { label: 'Subhash College Playground', p: px(215, 540), wide: true }],
   cameras: {
-    aerial: cam('Aerial 3D', [126, 25], [-27, 68, 68]),
+    aerial: cam('Aerial 3D', [126, 25], [-34, 85, 85]),
     top: cam('Top plan', [126, 27], [0, 114, 0.1]),
     available: cam('Available plots', [95, 60], [-8, 40, 40]),
     entrance: cam('Entrance', [60, 14], [-42, 13, 3], 1),
