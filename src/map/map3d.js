@@ -8,14 +8,14 @@ import { CAL, centre, entrance, svgLabel, labelList, areaBox, startLL, isTall, h
 import { DG } from './geo.js';
 import { makePointers, safeRect } from '../scene/pointers.js';
 
-// The map opens close in, with the whole layout filling the free part of the screen so every plot can be seen.
+// The map opens 600 m out (startRange), with the whole layout and its surroundings in view.
 // Landmarks that are off screen get an arrow at the screen edge. Zooming out goes to about farRange(), where the
 // villages, highway and railway are in view and the layout is picked out by its yellow boundary and a big name tag.
 // Park / temple / road labels only appear when zoomed in (closer than DETAIL_R).
 const START_TILT = 40;
 /** how much further out to stand so the site fits the free area instead of the whole screen */
 const fitFree = (w = innerWidth, h = innerHeight) => { const R = safeRect(); return Math.min(1.8, Math.max(1, h / (R.b - R.t), w / (R.r - R.l))); };
-const startRange = () => siteSpan() * (isTall() ? 5.7 : 3.1) * fitFree();
+const startRange = () => 600;   // metres from the site, on every screen
 const farRange = () => Math.max(3500, homeRange()) * (isTall() ? 1.25 : 1);
 const DETAIL_R = 800;
 

@@ -96,7 +96,9 @@ const layout = {
     { label: 'Turf', p: px(890, 478), wide: true }, { label: 'Park', p: px(425, 250), wide: true },
     { label: 'Subhash College Playground', p: px(215, 540), wide: true }],
   cameras: {
-    aerial: cam('Aerial 3D', [126, 25], [-34, 85, 85]),
+    // opening view: the site low and left of centre, with the convention centre and the highway in view (layout metres)
+    aerial: { label: 'Aerial 3D', pos: [-40.8, 166.9, 102.2], target: [53.8, 0, -52.1],
+      landscape: { pos: [-71, 189, 143.6], target: [25, 0, -12] } },   // wide screens: the site clear of the bottom buttons
     top: cam('Top plan', [126, 27], [0, 114, 0.1]),
     available: cam('Available plots', [95, 60], [-8, 40, 40]),
     entrance: cam('Entrance', [60, 14], [-42, 13, 3], 1),

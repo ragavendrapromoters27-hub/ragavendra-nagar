@@ -573,8 +573,8 @@ screens a preset pulls back (up to 2.3×, entrance 1.5×) so the same area fits.
 ## 8. Map View
 
 ### 8.1 Behaviour
-- Opens **close in, 40° tilt**, heading along the layout, with the whole layout filling the free part of the screen
-  so every plot can be seen. Zooming out (up to ~4.7 km) brings the villages, highway and railway into view; from
+- Opens **600 m out, 40° tilt**, heading along the layout, with the whole layout in the middle of the free part of the screen
+  and its surroundings in view. Zooming out (up to ~4.7 km) brings the villages, highway and railway into view; from
   ~800 m out the site is marked by a **name banner** (SVG: accent gradient, name + local name).
 - Park, temple and road labels appear only when closer than ~800 m. Landmarks off screen get edge pointers
   (same travel-time arrows as the 3D view); custom landmarks get the same colours (blue / purple for major ones,
@@ -905,7 +905,7 @@ These changed during the v1 build, so they are the defaults now:
    two rows at the bottom: camera chips (or the map bar), then icon-only WhatsApp · Instagram · Highlights · Locality ·
    Offers and a Site Details pill.
 5. **Keep the selected plot in view:** when the card opens, the camera slides so the plot isn't under the card or panels.
-6. **Map View opens close in on the plots** (it was ~3.5 km out); zoomed out it has a name banner, distance labels for villages, highway and railway, detail
+6. **Map View opens 600 m out** (it was ~3.5 km out); zoomed out it has a name banner, distance labels for villages, highway and railway, detail
    labels only when zoomed in, a capped zoom-out, and a **Back to site** pill.
 7. **Branded waiting screens** (coin-spin logo + offers ticker) on first load and while the map loads; the first one
    runs from inline HTML before the JS bundle arrives.

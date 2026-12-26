@@ -34,10 +34,16 @@ export function moveTo(pos, target, secs = 1.6) {
   addTicker(tween);
 }
 
+/** The preset for this screen: `landscape` (optional) replaces pos / target on screens wider than tall. */
+function preset(name) {
+  const c = S.layout.cameras?.[name];
+  return c?.landscape && camera.aspect >= 1 ? { ...c, ...c.landscape } : c;
+}
+
 export function presetNames() { return Object.keys(S.layout.cameras || {}); }
 
 export function go(name, secs) {
-  const c = S.layout.cameras?.[name];
+  const c = preset(name);
   if (!c) return;
   const t = V(c.target);
   moveTo(fit(V(c.pos), t, capFor(name)), t, secs);
@@ -45,7 +51,7 @@ export function go(name, secs) {
 }
 
 export function jump(name) {
-  const c = S.layout.cameras?.[name];
+  const c = preset(name);
   if (!c) return;
   const t = V(c.target);
   controls.target.copy(t);

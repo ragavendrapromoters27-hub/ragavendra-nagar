@@ -1618,8 +1618,12 @@
  "cameras": {
   "aerial": {
    "label": "Aerial 3D",
-   "pos": [-34, 85, 86.22],
-   "target": [0, 0, 1.22]
+   "pos": [-40.8, 166.9, 102.2],
+   "target": [53.8, 0, -52.1],
+   "landscape": {
+    "pos": [-71, 189, 143.6],
+    "target": [25, 0, -12]
+   }
   },
   "top": {
    "label": "Top plan",
