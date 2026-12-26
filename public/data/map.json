@@ -1,0 +1,17 @@
+{
+  "_help": "GPS settings for Map View. corners: boundary vertex number (as shown with ?calibrate) -> [lat, lng]. The API key is NOT stored here: it comes from VITE_GMAPS_KEY.",
+  "corners": {
+    "3": [10.6922284, 77.0072415],
+    "8": [10.692029, 77.00788],
+    "0": [10.691812, 77.007119],
+    "11": [10.691666, 77.007804]
+  },
+  "cornerNames": { "3": "North-west", "8": "North-east", "0": "South-west", "11": "South-east" },
+  "approxCenter": [10.69193, 77.00751],
+  "streetView": null,
+  "streetViewHeading": null,
+  "groundAltitudeM": 296,
+  "areaRadiusM": 4000,
+  "mapType": "SATELLITE",
+  "renderer": "3d"
+}

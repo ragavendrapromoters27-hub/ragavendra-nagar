@@ -1,0 +1,121 @@
+// npm run layout: review/plot-sheet-confirmed.csv (the client's figures) + the outlines traced from review/plan.pdf
+// -> public/data/layout.json and public/data/plot-status.json (status only when that file does not exist yet).
+// The signed DTCP plan is NOT a source here (SPEC.md, "Data source rule").
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { buildings, grounds, treeLines, plotHouses, canal, ebLine, trees, scrub, px } from './buildings.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const F = 0.3048, O = [126, 29];                                  // feet -> metres; origin = middle of the site
+const r2 = v => Math.round(v * 100) / 100;
+const m = ([x, y]) => [r2((x - O[0]) * F), r2(-(y - O[1]) * F)];   // plan feet (x east, y north) -> layout metres (z south)
+
+// Outlines in plan feet, origin = north-west corner of plot 1. Side order: west, north, east, (splay,) south.
+const DRAWN = {
+  1: [[-4, -50], [0, 0], [31.25, 0], [31.25, -50]], 2: [[31.25, -50], [31.25, 0], [61.25, 0], [61.25, -50]],
+  3: [[61.25, -50], [61.25, 0], [91.25, 0], [91.25, -50]], 4: [[91.25, -50], [91.25, 0], [129.25, 0], [129.25, -50]],
+  5: [[129.25, -50], [129.25, 0], [167.25, 0], [167.25, -50]], 6: [[167.25, -50], [167.25, 0], [215.5, 0], [215.5, -50]],
+  7: [[215.5, -50], [215.5, 0], [252.25, 0], [248.25, -50]], 8: [[216.25, 23], [216.25, 56], [257.13, 56], [254.26, 23]],
+  9: [[216.25, 56], [216.25, 86], [259.75, 86], [257.13, 56]], 10: [[134.25, 56], [134.25, 86], [186.25, 86], [186.25, 56]],
+  11: [[134.25, 23], [134.25, 56], [186.25, 56], [186.25, 28], [181.25, 23]], 12: [[104.25, 23], [104.25, 86], [134.25, 86], [134.25, 23]],
+  13: [[74.25, 23], [74.25, 86], [104.25, 86], [104.25, 23]], 14: [[44.25, 23], [44.25, 86], [74.25, 86], [74.25, 23]],
+  15: [[1.5, 23], [5, 108.68], [44.25, 107], [44.25, 23]],
+};
+// The client's sides laid on the outline (same side order as above; null = the corner cut, which the sheet does not list).
+const EDGES = {
+  1: [50, 31.25, 50, 35.25], 2: [50, 30, 50, 30], 3: [50, 30, 50, 30], 4: [50, 38, 50, 38], 5: [50, 38, 50, 38], 6: [50, 48.25, 50, 48.25],
+  7: [50, 36.75, 50.16, 32.75], 8: [33, 40.88, 33.13, 38.01], 9: [30.25, 43.5, 30.75, 41.25], 10: [30, 52, 30, 52], 11: [33, 52, 30, null, 47],
+  12: [63, 30, 63, 30], 13: [63, 30, 63, 30], 14: [63, 30, 63, 30], 15: [85.75, 39.25, 84, 42.75],
+};
+const SIDE = { West: 0, North: 1, East: 2 };                       // South = last side
+const NO_APPROVAL_TEXT = new Set([1, 2, 3, 4, 5, 6, 7]);           // SPEC.md, "Data source rule"
+
+const rows = fs.readFileSync(root + 'review/plot-sheet-confirmed.csv', 'utf8').trim().split(/\r?\n/).slice(1)
+  .map(l => [...l.matchAll(/("([^"]*)"|[^,]*)(,|$)/g)].map(x => x[2] ?? x[1]));
+const ftIn = t => { const [a, b] = t.split('.'); return b?.length === 1 ? +a + +b / 12 : +t; };   // 31.3 = 31 ft 3 in; 39.25 = decimal feet
+const txt = v => String(+v.toFixed(2)), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const area = P => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+const centroid = P => { let a = 0, x = 0, y = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length], c = p[0] * q[1] - q[0] * p[1]; a += c; x += (p[0] + q[0]) * c; y += (p[1] + q[1]) * c; }); return [x / (3 * a), y / (3 * a)]; };
+
+const status = {}, plots = rows.map(([n, dims, sqft, cent, facing, corner, road, st]) => {
+  n = +n;
+  const D = DRAWN[n], face = facing.split(' & '), k = f => SIDE[f] ?? D.length - 1;
+  const list = dims.split('/').map(ftIn), E = EDGES[n];
+  // every figure in the sheet must sit on the outline
+  const a = [...list].sort((x, y) => x - y), b = E.filter(Boolean).sort((x, y) => x - y);
+  if (a.length !== b.length || a.some((v, i) => Math.abs(v - b[i]) > 0.02)) throw new Error(`plot ${n}: sheet sides ${dims} do not match EDGES ${E}`);
+  if (st !== 'Available') status[n] = st.toLowerCase();
+  // the road the main side faces
+  const ns = face[0] === 'East' || face[0] === 'West';
+  return {
+    n, poly: D.map(m), area: r2(area(D) * F * F), c: m(centroid(D)),
+    facing: face, front: face.map(f => r2(dist(D[k(f)], D[(k(f) + 1) % D.length]) * F)),
+    road: ns ? 'r30' : 'r23', roadFt: ns ? 30 : 23, corner: corner === 'YES',
+    areaSqft: +sqft.replace(/,/g, ''), areaCent: +cent,
+    sheetLabels: list.map(txt), planSides: E, sheetEdgeLabels: E.map(v => (v ? txt(v) : null)),
+    ...(NO_APPROVAL_TEXT.has(n) ? { noApproval: true } : {}),
+  };
+}).sort((a, b) => a.n - b.n);
+if (plots.length !== 15) throw new Error('expected 15 plots, got ' + plots.length);
+
+const P = (x, y) => m([x, y]);
+const cam = (label, target, off, ty = 0) => { const t = m(target); return { label, pos: [r2(t[0] + off[0]), off[1], r2(t[1] + off[2])], target: [t[0], ty, t[1]] }; };
+const layout = {
+  units: 'm',
+  source: 'Outlines from the site plan supplied by the promoter; plot figures from the promoter\'s confirmed plot sheet.',
+  worldRadius: 300,
+  boundary: [[-4, -50], [0, 0], [1.5, 23], [5, 108.68], [44.25, 107], [44.25, 86], [186.25, 86], [216.25, 86], [259.75, 86], [254.26, 23], [252.25, 0], [248.25, -50]].map(m),
+  entrance: P(0.75, 11.5), entranceWidth: r2(23 * F), entranceDir: [1, 0],
+  plots,
+  roads: [
+    { id: 'r23', name: '23 ft Road', w: r2(23 * F), wft: 23, pts: [P(0.75, 11.5), P(253.2, 11.5)] },
+    { id: 'r30', name: '30 ft Road', w: r2(30 * F), wft: 30, pts: [P(201.25, 86), P(201.25, 23)] },
+  ],
+  extRoads: [],
+  // streets right around the site that OpenStreetMap does not have, read off the drone photos (layout metres, indicative)
+  localRoads: [
+    { k: 'residential', w: 6.5, pts: [[-38.2, 5.3], [-65, 5.3]] },
+    { k: 'residential', w: 6.5, pts: [[-62, 57.5], [-65, 26], [-65, 5.3], px(500, 520), px(498, 375), px(496, 245)] },
+    { k: 'residential', w: 8, pts: [[22.92, -17.4], [22.92, -88], px(758, 100)] },
+    { k: 'residential', w: 5.5, pts: [px(498, 375), px(763, 368)] },
+    { k: 'residential', w: 5, pts: [px(763, 389), px(950, 387)] },
+    { k: 'residential', w: 5, pts: [px(500, 520), px(630, 514), px(630, 370)] },
+    { k: 'residential', w: 4, pts: [px(630, 514), px(629, 560)] },
+    { k: 'residential', w: 5, pts: [px(763, 511), px(954, 510)] },
+    { k: 'residential', w: 5, pts: [px(496, 246), px(760, 244)] },
+    { k: 'residential', w: 5, pts: [px(758, 106), px(1170, 100)] },
+    { k: 'residential', w: 5, pts: [px(640, 2), px(1170, -16)] },
+    { k: 'residential', w: 5, pts: [px(860, 104), px(857, -85)] },
+  ],
+  // roads OpenStreetMap has without a name or as a minor road: `at` = a point on the road (layout metres)
+  mainRoads: [{ at: [14, 70.7], name: 'Pollachi – Palakkad National Highway', k: 'primary', w: 9 }],
+  buildings, grounds, treeLines, canal, ebLine, trees, scrub,
+  commonUse: [],
+  surroundings: [{ label: 'PAP Canal', p: px(800, 723), wide: true }, { label: 'Sakthi Convention Centre', p: px(1080, 446), wide: true },
+    // read off the promoter's marked drone photo (tools/buildings.mjs; indicative). wide: also shown in the wide views
+    { label: 'Turf', p: px(890, 478), wide: true }, { label: 'Park', p: px(425, 250), wide: true },
+    { label: 'Subhash College Playground', p: px(215, 540), wide: true }],
+  cameras: {
+    aerial: cam('Aerial 3D', [126, 25], [-27, 68, 68]),
+    top: cam('Top plan', [126, 27], [0, 114, 0.1]),
+    available: cam('Available plots', [95, 60], [-8, 40, 40]),
+    entrance: cam('Entrance', [60, 14], [-42, 13, 3], 1),
+    north: cam('From north', [126, 29], [0, 76, -62]),
+    side: cam('From east', [126, 29], [82, 42, 0]),
+    wide: cam('Neighbourhood', [126, 29], [-190, 210, 300]),
+  },
+};
+// a traced building must never stand on the site itself
+const inside = ([x, z], Q) => Q.reduce((s, [xi, zi], i) => { const [xj, zj] = Q[(i + Q.length - 1) % Q.length]; return (zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi ? !s : s; }, false);
+buildings.forEach(b => [-0.5, 0, 0.5].forEach(i => [-0.5, 0, 0.5].forEach(j => { if (layout.plots.some(p => inside([b.c[0] + i * b.s[0], b.c[1] + j * b.s[1]], p.poly))) throw new Error('building on a plot: ' + JSON.stringify(b)); })));
+// the houses on the plots: the largest upright rectangle of the plot, 0.8 m in from its sides, 1.5 m from front and back
+layout.plotHouses = Object.entries(plotHouses).map(([n, [wall, roof, door]]) => {
+  const Q = layout.plots.find(p => p.n === +n).poly, mid = i => Q.map(p => p[i]).sort((a, b) => a - b).slice(1, 3);
+  const [x0, x1] = mid(0), [z0, z1] = mid(1), W = door === 'W', w = x1 - x0 - (W ? 3 : 1.6), d = z1 - z0 - (W ? 1.6 : 3);
+  return { plot: +n, t: 'house', c: [r2((x0 + x1) / 2), r2((z0 + z1) / 2)], s: (W ? [d, w] : [w, d]).map(r2), a: W ? -90 : 180, h: 6.4, wall, roof };
+});
+const json = JSON.stringify(layout, null, 1).replace(/\[\s+([^[\]{}]+?)\s+\]/g, (_, s) => '[' + s.replace(/\s*\n\s*/g, ' ') + ']');
+fs.writeFileSync(root + 'public/data/layout.json', json + '\n');
+const sf = root + 'public/data/plot-status.json';
+if (!fs.existsSync(sf)) fs.writeFileSync(sf, JSON.stringify({ _help: 'plot number: available, booked or sold. A plot that is not listed is available.', ...status }, null, 2) + '\n');
+console.log(`layout.json: ${plots.length} plots; sold: ${Object.keys(status).join(', ')}`);
