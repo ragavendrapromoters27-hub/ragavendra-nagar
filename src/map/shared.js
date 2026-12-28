@@ -38,8 +38,10 @@ export function labelList(withPlots) {
   (S.layout.roads || []).forEach(r => { const [m, l] = longest(r.pts); m && l > 40 && L.push({ t: r.name, x: m[0], z: m[1], road: true, o: { bg: '#2b3038', fg: '#ffffff', fs: 11, op: 0.85 } }); });
   const E = entrance();
   L.push({ t: 'Entrance', x: E[0], z: E[1], o: { bg: '#f5c518', fg: '#222222', fs: 12 } });
+  const NE = S.layout.northEntrance;
+  NE && L.push({ t: 'Entrance', x: NE[0], z: NE[1] - 2, o: { bg: '#f5c518', fg: '#222222', fs: 12 } });
   (S.layout.extRoads || []).forEach(r => { const [m] = longest(r.pts); m && L.push({ t: r.name, x: E[0] + 60, z: E[1] - (r.w || 8), o: { bg: '#2b3038', fg: '#ffffff', fs: 11, op: 0.85 } }); });
-  (S.layout.surroundings || []).forEach(n => { const p = n.p || n.poly?.[0]; p && L.push({ t: n.label, x: p[0], z: p[1], o: { fs: 10, op: 0.6, fg: '#3b4656' } }); });
+  (S.layout.surroundings || []).forEach(n => { const p = n.p || n.poly?.[0]; p && !n.arrow && !n.only3d && L.push({ t: n.label, x: p[0], z: p[1], o: n.road ? { bg: '#2b3038', fg: '#ffffff', fs: 11, op: 0.85 } : n.mark ? { fs: 12, op: 0.95 } : { fs: 10, op: 0.6, fg: '#3b4656' } }); });
   (S.layout.commonUse || []).forEach(c => L.push({ t: c.title, x: c.c[0], z: c.c[1], cu: c.id, o: { bg: acc, fg: '#ffffff', fs: 11 } }));
   directionMarks().forEach(d => L.push({ t: d.t, x: d.x, z: d.z, dir: true, o: { bg: d.t === 'N' ? '#d23c3c' : '#1d2430', fg: '#ffffff', fs: 16, op: 0.92 } }));
   if (CAL) S.layout.boundary.forEach((p, i) => L.push({ t: String(i), x: p[0], z: p[1], o: { bg: S.map.corners?.[i] ? '#1f6f5c' : '#d23c3c', fg: '#ffffff', fs: 13 } }));

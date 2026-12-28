@@ -13,7 +13,7 @@ import { CAL } from './shared.js';
 
 const body = document.body;
 const corners = {};   // filled from map.json in initMap (S.map is not loaded yet when this module is evaluated)
-let geo = null, GM = null, building = null, mapType = 'SATELLITE';
+let geo = null, GM = null, building = null, mapType = 'ROADMAP';
 let handlers = { onPlot() {}, onCommon() {} };
 
 /** h: HTML for the box over the map (null hides it). wait: the branded loading screen with the offers ticker. */
@@ -49,18 +49,22 @@ export const mapAvailable = () => hasKey() && (!!geo || CAL);
 export function initMap(h) {
   handlers = h;
   Object.assign(corners, S.map.corners || {});
-  S.map.mapType = String(S.map.mapType || 'SATELLITE').toUpperCase() === 'HYBRID' ? 'HYBRID' : 'SATELLITE';
+  // opens on this type (the road map unless map.json says otherwise); the button switches to the satellite photo and back
+  const want = String(S.map.mapType || '').toUpperCase();
+  S.map.mapType = CAL ? 'SATELLITE' : /^(HYBRID|SATELLITE)$/.test(want) ? want : 'ROADMAP';
   mapType = S.map.mapType;
   geo = fitGeo(corners);
   setErrorHandler(h2 => { msg(h2); svOpen() && svMessage('Google Maps could not start, so Street View cannot load. See the message on the map.'); });
 
-  $('mbFit').onclick = () => (S.mapOn ? GM?.home() : camGo('aerial'));
-  $('mbTop').onclick = () => (S.mapOn ? GM?.top() : camGo('top'));
+  $('mbFit').onclick = () => { if (!S.mapOn) return camGo('aerial'); directions(false); GM?.home(); };
+  $('mbTop').onclick = () => { if (!S.mapOn) return camGo('top'); directions(false); GM?.top(); };
+  $('mbDir').hidden = !(S.layout.directions?.length > 1);
+  $('mbDir').onclick = () => directions(!$('mbDir').classList.contains('on'));
   $('mbRot').onclick = () => (S.mapOn ? GM?.rotate?.(45) : camTurn(45));
   $('svX').onclick = closeSV;
-  const typeLbl = () => { $('mbType').textContent = (mapType === 'HYBRID' ? 'Hide' : 'Show') + ' names'; };
+  const typeLbl = () => { $('mbType').textContent = mapType === 'ROADMAP' ? 'Satellite' : 'Map'; };
   typeLbl();
-  $('mbType').onclick = () => { mapType = mapType === 'HYBRID' ? 'SATELLITE' : 'HYBRID'; GM?.setType(mapType); typeLbl(); };
+  $('mbType').onclick = () => { mapType = mapType === 'ROADMAP' ? 'SATELLITE' : 'ROADMAP'; GM?.setType(mapType); typeLbl(); };
   addEventListener('keydown', e => { if (e.key === 'Escape' && svOpen()) closeSV(); });
 
   // keep the map in step with the 3D view
@@ -72,6 +76,15 @@ export function initMap(h) {
   $('mapBack').onclick = () => GM?.home();
 
   if (CAL) setMap(true);
+}
+
+/** arrows along the road from the main road to the site */
+function directions(v) {
+  const b = $('mbDir');
+  if (b.classList.contains('on') === v || (v && !GM)) return;
+  b.classList.toggle('on', v);
+  b.setAttribute('aria-pressed', String(v));
+  GM?.directions?.(v);
 }
 
 export function setMap(onMap) {
@@ -135,5 +148,5 @@ async function ensureMap() {
 
 export const flyPlotOnMap = n => { if (S.mapOn && GM) GM.flyPlot(n); };
 /** the map back at its opening view (nothing happens before the map is first built: it opens there anyway) */
-export const resetMapView = () => { GM?.reset ? GM.reset() : GM?.home(); };
+export const resetMapView = () => { directions(false); GM?.reset ? GM.reset() : GM?.home(); };
 export const mapOrbit = () => GM?.orbit?.();

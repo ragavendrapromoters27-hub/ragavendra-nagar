@@ -34,8 +34,15 @@ export async function build2D(el, ctx) {
     emit('mapAway', map.getZoom() < 14.5 || Math.hypot(x - cx, z - cz) > 900);
   });
 
+  let route = null;
   const G = {
     kind: '2d',
+    directions(v) {
+      route && route.setMap(null); route = null;
+      if (!v || !geo) return;
+      route = new Polyline({ map, path: P(S.layout.directions), strokeColor: '#1a73e8', strokeOpacity: 0.35, strokeWeight: 8, clickable: false, zIndex: 4, icons: [{ icon: { path: google.maps.SymbolPath.FORWARD_OPEN_ARROW, strokeColor: '#ffffff', strokeOpacity: 1, strokeWeight: 3, scale: 2.4 }, offset: '10px', repeat: '26px' }] });
+      const b = new google.maps.LatLngBounds(); P(S.layout.directions).forEach(p => b.extend(p)); map.fitBounds(b, 60);
+    },
     heading: () => map.getHeading?.() || 0,
     northUp() { map.setHeading?.(0); },
     draw() {

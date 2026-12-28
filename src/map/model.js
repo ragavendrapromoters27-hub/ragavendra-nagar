@@ -6,12 +6,13 @@ import { S, plot } from '../state.js';
 import { root, scene } from '../scene/renderer.js';
 import { surroundGroup } from '../scene/surroundings.js';
 import { inPoly } from '../scene/util.js';
+import { balloon } from '../scene/landmarks.js';
 import { plotColor } from '../data/status.js';
 import { ft, fmt1 } from '../data/units.js';
 import { canvasTex } from '../scene/textures.js';
 import { writeGLB, glbDataURL } from './glb.js';
 import { centre } from './shared.js';
-import { lift } from './ground.js';
+import { lift, atSeaLevel } from './ground.js';
 
 export const origin = () => { const [cx, cz] = centre(); return [cx, 0, cz]; };
 
@@ -47,7 +48,7 @@ function plinth() {
 const TEXT_LIFT = new THREE.Matrix4().makeTranslation(0, 0.4, 0);
 const raised = o => (o.userData.flatText ? TEXT_LIFT.clone().multiply(o.matrixWorld) : o.matrixWorld);
 
-const modelKey = () => S.mode + '|' + JSON.stringify(S.status);
+const modelKey = () => atSeaLevel() + '|' + S.mode + '|' + JSON.stringify(S.status);
 
 /* Plot numbers read upright from one side only. On the map they are not part of the main model: they are a small
    model of their own (numbersURL), drawn turned by `turn` quarter turns so they read upright for the way the map
@@ -67,12 +68,13 @@ function turned(o, turn) {
 }
 const numCache = new Map();
 export function numbersURL(turn = 0) {
-  if (numCache.has(turn)) return numCache.get(turn);
+  const key = turn + '|' + atSeaLevel();
+  if (numCache.has(key)) return numCache.get(key);
   scene.updateMatrixWorld(true);
   const o = root.getObjectByName('plotNumbers');
   if (!o) return null;
   const t = turned(o, turn), url = glbDataURL(writeGLB([{ mesh: t, matrices: [raised(t)] }], origin(), lift));
-  numCache.set(turn, url);
+  numCache.set(key, url);
   return url;
 }
 
@@ -110,7 +112,7 @@ export function modelURL() {
     Anchored at the plot's own centre (selectionOrigin), so Google loads it as soon as the plot is on screen. */
 export const selectionOrigin = n => { const P = plot(n); return P ? [P.c[0], 0, P.c[1]] : origin(); };
 export function selectionURL(n, turn = 0) {
-  const k = n + '|' + plotColor(plot(n)) + '|' + turn;
+  const k = n + '|' + plotColor(plot(n)) + '|' + turn + '|' + atSeaLevel();
   if (selCache.has(k)) return selCache.get(k);
   const P = plot(n);
   if (!P) return null;
@@ -124,6 +126,17 @@ export function selectionURL(n, turn = 0) {
   const url = glbDataURL(writeGLB(parts, selectionOrigin(n), lift));
   selCache.set(k, url);
   return url;
+}
+
+/** One balloon of the festival ground (layout.json "landmarkModels"), standing on its own anchor: the map places it.
+    A model each, as Google only loads a model while its anchor is on screen. */
+const balloonCache = new Map();
+export function balloonURL(b) {
+  if (!balloonCache.has(b)) {
+    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), at = [new THREE.Matrix4()];
+    balloonCache.set(b, glbDataURL(writeGLB(balloon({ ...b, c: [0, 0], y: 0 }).map(geometry => ({ mesh: { geometry, material }, matrices: at })), [0, 0, 0])));
+  }
+  return balloonCache.get(b);
 }
 
 function sideLengthQuads(p, turn = 0) {

@@ -2,10 +2,11 @@
 import { S, plot, emit, on } from '../state.js';
 import { plotColor } from '../data/status.js';
 import { inPoly } from '../scene/util.js';
-import { modelURL, selectionURL, selectionOrigin, numbersURL, origin } from './model.js';
-import { groundAt } from './ground.js';
+import { modelURL, selectionURL, selectionOrigin, numbersURL, balloonURL, origin } from './model.js';
+import { groundAt, flat, setSeaLevel, atSeaLevel } from './ground.js';
 import { CAL, centre, entrance, svgLabel, labelList, areaBox, startLL, isTall, homeRange, siteSpan } from './shared.js';
 import { DG } from './geo.js';
+import { routeArrows, chevronAt } from '../data/route.js';
 import { makePointers, safeRect } from '../scene/pointers.js';
 
 // The map opens 600 m out (startRange), with the whole layout and its surroundings in view.
@@ -45,7 +46,9 @@ export async function build3D(el, ctx) {
   const lib = await google.maps.importLibrary('maps3d');
   if (!lib || !lib.Map3DElement) throw new Error('3D Maps not available');
   const { Map3DElement, Polygon3DElement, Polyline3DElement, Marker3DElement, Marker3DInteractiveElement, Model3DElement } = lib;
-  const LM = S.map, GA = +LM.groundAltitudeM || 0;
+  const LM = S.map;
+  setSeaLevel(LM.mapType === 'ROADMAP');
+  let GA = flat();   // changes with the map type (setType)
   let geo = ctx.geo();
   const home = () => { const [cx, cz] = centre(), E = entrance(); return geo.ll(cx + (E[0] - cx) * 0.15, cz + (E[1] - cz) * 0.15); };
   const ar = areaBox(geo);
@@ -72,7 +75,6 @@ export async function build3D(el, ctx) {
   const addLater = x => { items.push(x); return x; };
   // The model is anchored at GA + 0.6 m and bent to follow map.json "ground" (see ground.js); labels and the
   // boundary line sit the same 0.6 m above the ground at their own spot.
-  const H0 = GA + 0.6;
   const AB = (x, z, h) => ({ ...geo.ll(x, z), altitude: groundAt(x, z) + 0.6 + h });
   const A = (x, z, h) => ({ ...geo.ll(x, z), altitude: h });
   // Seen from far out, Google draws a rougher ground that can stand a few metres above the real one and would
@@ -104,9 +106,9 @@ export async function build3D(el, ctx) {
     try { numEl.src = numbersURL(turn); } catch (e) { console.warn('[map] numbers:', e); }
     if (sel != null) G.select(sel);
   };
-  const ORI = (o = origin()) => { return { position: { ...geo.ll(o[0], o[2]), altitude: H0 + lift }, orientation: { heading: geo.north, tilt: 0, roll: 0 }, altitudeMode: 'ABSOLUTE' }; };
+  const ORI = (o = origin()) => { return { position: { ...geo.ll(o[0], o[2]), altitude: GA + 0.6 + lift }, orientation: { heading: geo.north, tilt: 0, roll: 0 }, altitudeMode: 'ABSOLUTE' }; };
   const stopOrbit = () => { clearTimeout(orbitT); if (orbitOn) { orbitOn = false; try { map.stopCameraAnimation(); } catch { /* none */ } } };
-  const cam = (c, range, tilt, heading) => { stopOrbit(); map.flyCameraTo({ endCamera: { center: { ...c, altitude: GA }, range, tilt, heading }, durationMillis: 1300 }); };
+  const cam = (c, range, tilt, heading) => { stopOrbit(); keep = null; map.flyCameraTo({ endCamera: { center: { ...c, altitude: GA }, range, tilt, heading }, durationMillis: 1300 }); };
   ['pointerdown', 'wheel'].forEach(ev => map.addEventListener(ev, () => orbitOn && stopOrbit(), { passive: true }));
   const setCam = V => { map.center = { ...V.center, altitude: GA }; map.range = V.range; map.tilt = V.tilt; map.heading = V.heading; };
   // close view of a plot, with the plot in the middle of what the panels and the plot card leave free
@@ -147,10 +149,12 @@ export async function build3D(el, ctx) {
   // from there takes ages). The view may wander up to areaRadiusM from the site; past that it eases back once the
   // finger or mouse lets go (never during a drag: holding the map in place mid-drag felt stuck). Away from the
   // site, a "Back to site" button shows (index.js).
-  let watchF = 0, ready = false, easing = false;
+  let watchF = 0, ready = false, easing = false, keep = null, keepT = 0;   // keep: the view held while the map type changes
+  ['pointerdown', 'wheel'].forEach(ev => map.addEventListener(ev, () => { keep = null; }, { passive: true, capture: true }));
   map.addEventListener('gmp-steadychange', e => {
     if (!e.isSteady) return;
     if (!ready) { ready = true; watch(); return; }
+    if (keep) return;
     if (easing) { easing = false; return; }
     pullBack();
   });
@@ -179,6 +183,10 @@ export async function build3D(el, ctx) {
     if (watchF || !geo) return;
     watchF = requestAnimationFrame(() => {
       watchF = 0;
+      if (keep) {
+        const c = map.center;
+        if (!c || Math.abs(c.lat - keep.center.lat) > 2e-4 || Math.abs(c.lng - keep.center.lng) > 2e-4 || Math.abs((+map.range || 0) - keep.range) > 30) setCam(keep);
+      }
       if (!ready) { ptr && ptr.update(); return; }   // still settling on the opening view: leave Google's numbers alone
       const L = lookAt(); if (!L) return;
       const maxR = maxRange();
@@ -251,7 +259,8 @@ export async function build3D(el, ctx) {
     onScreen: R => {
       const mb = document.getElementById('mapbar')?.getBoundingClientRect();
       if (!(innerWidth >= 900 && mb?.height)) return R;
-      return { ...R, l: R.l > 100 ? R.l + 140 : R.l, b: Math.max(R.b, mb.top - 8) };
+      const tr = document.getElementById('tr')?.getBoundingClientRect();   // a label stands ~25 px above its point: one behind the legend is not seen either
+      return { ...R, t: Math.max(R.t, (tr?.bottom || 0) + 36), l: R.l > 100 ? R.l + 140 : R.l, b: Math.max(R.b, mb.top - 8) };
     },
   }) : null;
   // the opening camera, nudged so the site sits in the middle of the part of the screen not under the panels
@@ -282,8 +291,29 @@ export async function build3D(el, ctx) {
   });
   if (import.meta.env.DEV) window.__mapDbg = { project, S, map };   // for checking the arrows by hand
 
+  let arrows = [], wave = 0;
   const G = {
     kind: '3d',
+    /** arrows on the road from the main road to the entrance, lighting up one after the other */
+    directions(v) {
+      clearInterval(wave);
+      arrows.forEach(a => a.remove()); arrows = [];
+      if (!v || !geo) return;
+      const LIT = '#ffffff', DIM = '#1a73e8';
+      arrows = routeArrows(16, 4).map(r => new Polygon3DElement({ path: chevronAt(r, 1.7).map(([x, z]) => A(x, z, 1.5)), altitudeMode: 'RELATIVE_TO_GROUND', fillColor: DIM, strokeColor: '#ffffff', strokeWidth: 2, drawsOccludedSegments: true }));
+      arrows.forEach(a => map.appendChild(a));
+      let k = 0;
+      wave = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : setInterval(() => {
+        if (!S.mapOn || document.hidden) return;
+        k = (k + 1) % 6;
+        arrows.forEach((a, i) => { const lit = i % 6 === k; if (lit !== !!a.lit) { a.lit = lit; a.fillColor = lit ? LIT : DIM; a.strokeColor = lit ? DIM : '#ffffff'; } });
+      }, 220);
+      const R = S.layout.directions, xs = R.map(p => p[0]), zs = R.map(p => p[1]), mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+      const V = { center: { ...geo.ll(...mid), altitude: GA }, range: Math.min(780, (isTall() ? 640 : 520) * fitFree(vw(), vh())),   // (below DETAIL_R: no name banner over the road)
+        tilt: 35, heading: isTall() ? geo.view : geo.north };
+      for (let i = 0; i < 4; i++) aim(V, mid);
+      cam(V.center, V.range, V.tilt, V.heading);
+    },
     heading: () => +map.heading || 0,
     northUp() { stopOrbit(); map.flyCameraTo({ endCamera: { center: map.center, range: map.range, tilt: map.tilt, heading: 0 }, durationMillis: 700 }); },
     draw() {
@@ -310,8 +340,18 @@ export async function build3D(el, ctx) {
           if (nu) { numEl = add(new M({ src: nu, ...ORI() })); if (!CAL) numEl.addEventListener('gmp-click', onTap); }
         } catch (e) { useModel = false; mdl = null; console.warn('[map] 3D model:', e); }
       }
+      // the balloons of the festival ground, as in the 3D view
+      if (useModel && !CAL) {
+        try {
+          (S.layout.landmarkModels || []).filter(b => b.t === 'balloon').forEach(b => add(new Model3DElement({ src: balloonURL(b), position: A(b.c[0], b.c[1], b.y), altitudeMode: 'RELATIVE_TO_GROUND', orientation: { heading: geo.north, tilt: 0, roll: 0 } })));
+        } catch (e) { console.warn('[map] balloons:', e); }
+      }
       if (!useModel) {
         S.layout.plots.forEach(p => add(new Polygon3DElement({ path: p.poly.map(([x, z]) => A(x, z, 0.8)), altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, fillColor: plotColor(p) + 'e6', strokeColor: '#ffffff', strokeWidth: 1.5, drawsOccludedSegments: true })));
+      }
+      // The road map draws Google's own grey building blocks, which would stand on top of the plots: cleared inside the site.
+      if (atSeaLevel() && lib.FlattenerElement) {
+        try { add(new lib.FlattenerElement({ path: S.layout.boundary.concat([S.layout.boundary[0]]).map(([x, z]) => A(x, z, 0)) })); } catch (e) { console.warn('[map] flattener:', e); }
       }
       const b = S.layout.boundary.concat([S.layout.boundary[0]]);
       bLine = add(new Polyline3DElement({ path: useModel ? bPath() : b.map(([x, z]) => A(x, z, 1.2)), altitudeMode: useModel ? 'ABSOLUTE' : 'RELATIVE_TO_GROUND', strokeColor: '#f5c518', strokeWidth: 6, outerColor: '#3a2c00', outerWidth: 0.3, drawsOccludedSegments: true }));
@@ -381,7 +421,22 @@ export async function build3D(el, ctx) {
       map.flyCameraTo({ endCamera: { center: map.center, range: map.range, tilt: map.tilt, heading: rotH }, durationMillis: 550 });
     },
     goTo(lat, lng) { cam({ lat, lng }, 800, 0, 0); },
-    setType(t) { map.mode = t; },
+    /** another map type, same view: the ground height changes with it, so everything is placed again */
+    setType(t) {
+      stopOrbit();
+      const L = geo && lookAt(), V = L && { center: { lat: L.lat, lng: L.lng }, range: Math.min(L.r, maxRange()), tilt: +map.tilt || 0, heading: +map.heading || 0 };
+      setSeaLevel(t === 'ROADMAP');
+      GA = flat();
+      map.mode = t;
+      if (ar) map.maxAltitude = GA + farRange() * 1.4;
+      G.draw();
+      if (!V) return;
+      // Google moves the camera on its own while it loads the other map: hold it in place until that settles
+      keep = V; easing = false;
+      setCam(V);
+      clearTimeout(keepT);
+      keepT = setTimeout(() => { keep = null; }, 5000);
+    },
     pin(lat, lng) { pin && pin.remove(); pin = new Marker3DElement({ position: { lat, lng, altitude: 2 }, altitudeMode: 'RELATIVE_TO_GROUND' }); map.appendChild(pin); },
     element: map,
   };

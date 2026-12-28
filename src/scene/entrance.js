@@ -13,6 +13,7 @@ const acc = () => S.project.colors?.accent || '#5a5f6a';
 export function buildEntrance() {
   const L = S.layout;
   if (!L.entrance) return;
+  if (L.northEntrance) root.add(label('Entrance', 'dir', V3(L.northEntrance[0], 4, L.northEntrance[1] - 4), 900));   // the second way in
   if (S.project.scene?.wall) buildWall();
   const A = S.project.scene?.arch;
   if (!A) {                                   // no arch on this layout: just the name tag

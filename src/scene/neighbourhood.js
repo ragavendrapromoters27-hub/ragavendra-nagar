@@ -251,12 +251,12 @@ function buildLabels(N, { site, dist }) {
   // the name label (with the distance) in the scene; its edge arrow shows the travel time, and a tap on the arrow the
   // name with both
   // o: { mins: a fixed travel time, icon: LICONS key, showName: the arrow shows the name too (phoneName: shorter, for
-  //      phones), arrow: false = no arrow }
+  //      phones), arrow: false = no arrow, dist: the promoter's own distance text }
   const put = (name, cls, p, y, o = {}) => {
     taken.push(p);
-    const d = dist(...p), t = o.mins ? `${o.mins} min` : mins(d);
+    const d = dist(...p), far = o.dist || km(d), t = o.mins ? `${o.mins} min` : mins(d);
     // (a named landmark shows its travel time on its label too, the same as on its arrow)
-    const text = o.mins || o.showName ? `${name} · ${t}` : `${name} · ${km(d)}`, tap = o.mins ? text : `${name} · ${t} (${km(d)})`;
+    const text = o.mins || o.showName ? `${name} · ${t}` : `${name} · ${far}`, tap = o.mins ? text : `${name} · ${t} (${far})`;
     const short = o.showName ? `${o.arrowName || name} · ${t}` : t, icon = LICONS[o.icon] || '';
     const shortPhone = o.showName && o.phoneName ? `${o.phoneName} · ${t}` : '';
     const pos = at(p, y), obj = label(text, cls, pos, R * 9);
@@ -276,6 +276,8 @@ function buildLabels(N, { site, dist }) {
     const cls = l.icon === 'toll' ? 'road main toll' : l.showName ? `major ${l.icon || ''}` : `nb place ${l.icon || ''}`;
     put(l.name, cls, p, 8, { mins: +l.mins || 0, icon: l.icon, showName: !!l.showName, arrowName: l.arrowName, phoneName: l.phoneName });
   });
+  // the client's landmarks that get an arrow (layout.json surroundings)
+  (S.layout.surroundings || []).filter(s => s.arrow && s.p).forEach(s => put(s.label, 'nb mark', s.p, 5, { showName: true, phoneName: s.phoneName }));
   // the highway: one label, at its closest point to the site
   const hw = (N.roads || []).filter(r => /^(motorway|trunk|primary)$/.test(r.k) && r.name && !r.named);
   if (hw.length) {
@@ -284,7 +286,7 @@ function buildLabels(N, { site, dist }) {
     put(name, 'road main', p, 2, { arrow: LM.highwayArrow !== false });
   }
   // the main roads named by the promoter (layout.json mainRoads)
-  (N.roads || []).filter(r => r.named).forEach(r => put(r.name, 'road main', nearest(r.pts), 2, { arrow: LM.highwayArrow !== false }));
+  (N.roads || []).filter(r => r.named).forEach(r => put(r.name, 'road main', nearest(r.pts), 2, { arrow: LM.highwayArrow !== false, dist: r.dist }));
   const places = [...(N.places || [])].sort((a, b) => (a.k === 'village' ? 0 : 1) - (b.k === 'village' ? 0 : 1));
   places.forEach(p => {
     if ((LM.hide || []).some(h => String(h).toLowerCase() === String(p.t).toLowerCase())) return;   // left out on request

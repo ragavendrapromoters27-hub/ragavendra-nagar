@@ -117,7 +117,7 @@ Status values: **✓** filled · **later** (the user said it comes later) · **n
 - Plots 1-9 are covered by 182/2012 and shown as sold.
 - Plot 11: east side 30 ft; 1,703.5 sq.ft stays. Plot 15: 3,168 sq.ft / 7.27 cents.
 - Sold plots 6, 7, 8: use the drawn sides. Plot 7's "7 cent" answer fits none of its figures, so we use the drawn area (1,737.5 sq.ft, 3.99 cents); client says sold plots are not important.
-- Main road 23 ft ("23 ft Road"); north-south road 30 ft ("30 ft Road").
+- Main road shown as 24 ft ("24 ft Road", client's instruction, December 2026; the plan and sheet say 23 ft); north-south road 30 ft ("30 ft Road").
 - Entrance on the west: 10.691837, 77.006856 to 10.691834, 77.00690.
 - Project details all marked ok. No Tamil name, no RERA number.
 
@@ -584,7 +584,8 @@ screens a preset pulls back (up to 2.3×, entrance 1.5×) so the same area fits.
   **free part of the screen**: below the top bar and toolbar, above the plot card on phones, and left of the card on
   desktop. The opening view and Top view are centred the same way, so nothing important sits under a panel.
 - The camera is held within `areaRadiusM` of the site, and zooming out is capped; **Back to site** appears when away.
-- `mapType`: `HYBRID` opens with Google place names, `SATELLITE` without. Show/Hide names toggles it.
+- `mapType`: the map opens on `ROADMAP` (client, December 2026); the Satellite / Map button switches to the photo and back.
+- **Directions** (chip in 3D View, button in Map View): moving arrows along `layout.json directions`, from NH 83 to the entrance.
 - The layout model is exported from the Three.js scene as a **GLB data URL** (core glTF only: Google accepts no
   extensions), anchored at the layout centre, in the current plot colours. Google only loads a model while its anchor
   is on screen, so:
@@ -935,3 +936,10 @@ These changed during the v1 build, so they are the defaults now:
 22. **Offer badges carry pictures** instead of a 🎁 or ✓ (from client feedback in v1).
 23. **One dialog at a time**, with the page scroll reset after a dialog closes, and closed panels fully hidden (fixes
     from v1 testing on phones and tablets: a keyboard-shifted page and a widened page).
+
+### Client edits, December 2026 ("Edit Works" PDF)
+- **Approvals per plot:** `project.json approvals` (plots, layout, approval): 10–15 Sri Ragavendra Nagar, DTCP; 1–9 Extension,
+  Panchayat approval. The page header stays "DTCP Approved No. 182/2012" on the promoter's instruction.
+- **Plots 7 and 8:** sides from the client's papers, areas unchanged; plot 8 counts as West facing (`FIX` in `tools/build-layout.mjs`).
+- **Landmarks:** `tools/landmarks.mjs` -> `layout.json landmarkModels` (3D models, `src/scene/landmarks.js`) and `surroundings` (names, both views).
+- **Roads A, B, C**, the 30 ft road from the Western Bypass, a second entrance on the north, and water in the PAP canal.

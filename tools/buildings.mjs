@@ -62,7 +62,7 @@ const HALLS = [
 export const buildings = [
   ...HOUSES.map(([x0, y0, x1, y1, f, wall, roof, t = 'house']) => ({ t, c: px((x0 + x1) / 2, (y0 + y1) / 2), s: [r1((x1 - x0) * 0.333), r1((y1 - y0) * 0.335)], h: r1(f * 3.2), wall, roof })),
   ...HALLS.map(([x, y, w, d, h, wall, roof, t]) => ({ t, c: px(x, y), s: [r1(w * 0.333), r1(d * 0.335)], a: TILT, h, wall, roof })),
-  { t: 'tower', c: px(460, 368), s: [6, 6], h: 14, wall: '#f2efe8', roof: '#d98a45' },
+  { t: 'tower', c: [-21.3, -21.1], s: [5.6, 5.6], h: 14, wall: '#f2efe8', roof: '#d98a45' },
 ];
 // plot number: [wall, roof, side the door faces]
 export const plotHouses = {
@@ -85,9 +85,9 @@ export const treeLines = [
 // The highway itself comes from OpenStreetMap, a few metres off the photo in places, so the canal's west end and the
 // poles are set against that road (layout metres) instead of straight from the pixels.
 export const canal = {
-  dry: true,   // false: drawn with water
+  dry: false,   // drawn with water (client, December 2026); true: a dry bed
   w: 2, pts: [[-245, 45], [-215, 38.8], [-185, 36.4], [-152, 34], [-118, 35], ...[[400, 736], [500, 735], [560, 730], [640, 727], [760, 726], [860, 717], [950, 711], [1050, 708], [1355, 704]].map(p => px(...p))],
-  culverts: [{ c: [-64.2, 34.2], s: [8.5, 5] }],
+  culverts: [{ c: [-64.2, 34.2], s: [11, 5] }],
 };
 export const ebLine = { h: 9, pts: [[-211, 42.2], [-151.9, 38.4], [-98, 43.2], [-44.3, 52.9], [18, 63.8], [80, 73.2], [138, 72.6], [192, 69.4]] };
 export const trees = [   // [kind, photo x, photo y, scale]

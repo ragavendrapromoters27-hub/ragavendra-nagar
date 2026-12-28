@@ -46,7 +46,7 @@ function buildCanal(group) {
   (c.culverts || []).forEach(k => edges.push(new THREE.BoxGeometry(k.s[0], 0.55, k.s[1]).translate(k.c[0], 0.22, k.c[1])));
   add(group, parts.map(p => ribbon(p, c.w + 3.6, 0.0, 5)), new THREE.MeshStandardMaterial({ map: T.mud, color: 0xc9a184, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   // the bed: dry cracked silt, or water
-  add(group, parts.map(p => ribbon(p, c.w, c.dry ? 0.02 : 0.12, 3)), new THREE.MeshStandardMaterial({ ...(c.dry ? { map: T.mud, color: 0x9c8b78, roughness: 1 } : { color: 0x4f8794, roughness: 0.2, metalness: 0.1 }), polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -40 }));
+  add(group, parts.map(p => ribbon(p, c.w, c.dry ? 0.02 : 0.12, 3)), new THREE.MeshStandardMaterial({ ...(c.dry ? { map: T.mud, color: 0x9c8b78, roughness: 1 } : { color: 0x4db4ea, roughness: 0.25, metalness: 0.05 }), polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -40 }));
   add(group, edges, new THREE.MeshStandardMaterial({ color: 0xb9b4a9, roughness: 0.95 }), true);
 }
 

@@ -96,8 +96,8 @@ export function buildSurroundings(site) {
   // nearby places marked "wide" show in the wide views too
   (L.surroundings || []).forEach(s => {
     const p = s.p || (s.poly && s.poly[0]);
-    if (!p) return;
-    const o = label(s.label, 'nb', V3(p[0], 2, p[1]), site.radius * (s.wide ? 14 : 2.2));
+    if (!p || s.arrow) return;   // with an arrow: drawn by neighbourhood.js
+    const o = label(s.label, s.road ? 'road' : s.mark ? 'nb mark' : 'nb', V3(p[0], s.y || 2, p[1]), site.radius * (s.wide ? 14 : 2.2));
     if (!s.wide) o.userData.maxZoom = site.radius;
     surroundGroup.add(o);
   });

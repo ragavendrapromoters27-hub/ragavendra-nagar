@@ -1,5 +1,5 @@
 // Top right: the main view switch, 3D View | Map View (3D by default). Map View is greyed out when the
-// satellite map cannot be shown (no Google key, or no GPS corners in map.json).
+// Google map cannot be shown (no Google key, or no GPS corners in map.json).
 import { $, on } from '../state.js';
 
 export function initViewSwitch({ setMap, available }) {

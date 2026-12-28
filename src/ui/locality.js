@@ -15,11 +15,13 @@ const ICONS = {
   temple: '<g fill="currentColor"><path d="M12 2 3 7.5h18z"/><rect x="3.5" y="8.5" width="17" height="1.6"/><rect x="5" y="11" width="1.8" height="7"/><rect x="9" y="11" width="1.8" height="7"/><rect x="13.2" y="11" width="1.8" height="7"/><rect x="17.2" y="11" width="1.8" height="7"/><rect x="3.5" y="18.6" width="17" height="1.6"/><rect x="2.5" y="20.6" width="19" height="1.4"/></g>',
   // trees
   nature: '<g fill="currentColor"><path d="M7 2 2.5 10h2.6L2 15.5h4.2V21h1.6v-5.5H12L8.9 10h2.6z"/><path d="M16.5 5 12.7 11.5h2.1L12.2 16h3.5v5h1.6v-5h3.5l-2.6-4.5h2.1z"/></g>',
+  // compass needle in a ring
+  compass: '<path fill="currentColor" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM16.8 7.2l-6.6 3-3 6.6 6.6-3z"/>',
   // briefcase
   work: '<path fill="currentColor" d="M9 3.5h6A1.5 1.5 0 0 1 16.5 5v1.5H20A1.5 1.5 0 0 1 21.5 8v11a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19V8A1.5 1.5 0 0 1 4 6.5h3.5V5A1.5 1.5 0 0 1 9 3.5zm0 1.6v1.4h6V5.1zM2.5 12.2h19v1.6h-19z"/>',
 };
 // one colour per topic: the heading, the icon badge and (faintly) the group's background
-const COLOURS = { school: '#4a3aa8', road: '#1a5fb4', hospital: '#c62828', temple: '#b35400', nature: '#2e7d32', work: '#475569' };
+const COLOURS = { school: '#4a3aa8', road: '#1a5fb4', hospital: '#c62828', temple: '#b35400', nature: '#2e7d32', work: '#475569', compass: '#0f766e' };
 
 export function initLocality() {
   const L = S.project.locality || {}, groups = (L.groups || []).filter(g => g && (g.items || []).length);

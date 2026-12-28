@@ -6,14 +6,18 @@
 import { S } from '../state.js';
 import { groundOk } from '../data/validate.js';
 
-const flat = () => +S.map.groundAltitudeM || 0;
+// Google draws its road map (ROADMAP) flat at sea level: no heights at all then (map3d.js switches this with the map type)
+let seaLevel = false;
+export const setSeaLevel = v => { seaLevel = v; };
+export const atSeaLevel = () => seaLevel;
+export const flat = () => (seaLevel ? 0 : +S.map.groundAltitudeM || 0);
 const checked = new WeakMap();   // grid object -> valid? (checked once: groundAt runs for every model vertex)
 const valid = g => { if (!g || typeof g !== 'object') return false; if (!checked.has(g)) checked.set(g, groundOk(g)); return checked.get(g); };
 
 /** absolute ground height (metres) at layout point (x, z), bilinear inside the grid, clamped outside */
 export function groundAt(x, z) {
   const g = S.map.ground;
-  if (!valid(g)) return flat();
+  if (seaLevel || !valid(g)) return flat();
   const fx = Math.min(Math.max((x - g.x0) / g.step, 0), g.nx - 1), fz = Math.min(Math.max((z - g.z0) / g.step, 0), g.nz - 1);
   const i = Math.min(Math.floor(fx), g.nx - 2), j = Math.min(Math.floor(fz), g.nz - 2), u = fx - i, v = fz - j;
   const H = (a, b) => +g.h[b][a];

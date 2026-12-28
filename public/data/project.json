@@ -4,6 +4,35 @@
   "promoter": "Ragavendra Promoters",
   "approvalLine": "DTCP Approved No. 182/2012",
   "approvalShort": "DTCP No. 182/2012",
+  "approvals": [
+    {
+      "plots": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "layout": "Sri Ragavendra Nagar",
+      "approval": "DTCP No. 182/2012"
+    },
+    {
+      "plots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "layout": "Sri Ragavendra Nagar Extension",
+      "approval": "Panchayat approval"
+    }
+  ],
   "place": "Achipatti, Pollachi",
   "addressLocal": "Achipatti Panchayat · Sangampalayam Village · Pollachi Taluk · Coimbatore District",
   "peek": [
@@ -16,7 +45,7 @@
       "label": "plots in all"
     },
     {
-      "value": "30 & 23 ft",
+      "value": "30 & 24 ft",
       "label": "tar roads"
     }
   ],
@@ -28,16 +57,38 @@
     "person": "Sathesh",
     "email": "russiangrapes@gmail.com",
     "website": "",
-    "facebook": "",
-    "instagram": "",
+    "facebook": "https://www.facebook.com/SriRagavendraNagar/",
+    "instagram": "https://www.instagram.com/sri_ragavendra_nagar/",
     "office": "2/17, Mahalakshmi Nagar, Udumalai Road, Pollachi 642003"
   },
   "locality": {
     "_help": "icon: school, road, hospital, temple, nature, work. items = [name, distance]; distances show only when showDistance is true.",
     "showDistance": false,
     "title": "Locality",
-    "intro": "Achipatti, Pollachi: just off the Pollachi – Palakkad National Highway and close to the Pollachi – Coimbatore National Highway.",
+    "intro": "Sri Ragavendra Nagar, a top-notch residential community at Achipatti, is located adjacent to Sakthi Mill Bus Stop, behind Sakthi Convention Centre and Hare Krishna Hall.",
     "groups": [
+      {
+        "icon": "compass",
+        "h": "Nearby areas",
+        "items": [
+          [
+            "North: Selva Ganapathy Nagar Residential Community",
+            ""
+          ],
+          [
+            "East: Pollachi – Coimbatore National Highway",
+            ""
+          ],
+          [
+            "West: SV Matric School & Subhash College",
+            ""
+          ],
+          [
+            "South: Pollachi Western Bypass",
+            ""
+          ]
+        ]
+      },
       {
         "icon": "road",
         "h": "Transport & connectivity",
@@ -60,6 +111,26 @@
           ],
           [
             "Pollachi new bus stand",
+            ""
+          ],
+          [
+            "New NH 83 – Coimbatore to Dindigul Highway",
+            ""
+          ],
+          [
+            "All car showrooms in 2 mins",
+            ""
+          ],
+          [
+            "Pollachi New Combined Court",
+            ""
+          ],
+          [
+            "Mahalingapuram",
+            ""
+          ],
+          [
+            "Kerala – Palakkad – Thrissur",
             ""
           ]
         ]
@@ -160,7 +231,7 @@
       },
       {
         "icon": "nature",
-        "h": "Parks & play",
+        "h": "Parks, play & markets",
         "items": [
           [
             "Park",
@@ -172,6 +243,18 @@
           ],
           [
             "Subhash College Playground",
+            ""
+          ],
+          [
+            "Festival Ground – Exhibition Center",
+            ""
+          ],
+          [
+            "Cheran Badminton Academy",
+            ""
+          ],
+          [
+            "D Mart & supermarkets in 2 mins",
             ""
           ]
         ]
@@ -209,11 +292,19 @@
           [
             "Sakthi Mill",
             ""
+          ],
+          [
+            "Tanny Senco Info Park",
+            ""
+          ],
+          [
+            "Tidel Neo @ NH 83",
+            ""
           ]
         ]
       }
     ],
-    "note": ""
+    "note": "Achipatti, now a Panchayat, is expected to become a municipality in the coming years as Pollachi grows."
   },
   "highlights": {
     "_help": "icon: power, water, road, trees, park, solar, light, cctv, star.",
@@ -264,10 +355,10 @@
     "highlight": "#f7c51e",
     "loading": "#083552",
     "facing": {
-      "North": "#9aa0a6",
-      "South": "#f28e2b",
-      "East": "#59a14f",
-      "West": "#e377c2"
+      "North": "#8cc8f2",
+      "South": "#ffb066",
+      "East": "#8ed48a",
+      "West": "#f7a3c6"
     },
     "status": {
       "available": "#46b04a",
@@ -340,12 +431,24 @@
               "Pollachi / Coimbatore, Tamil Nadu"
             ],
             [
+              "முகவரி",
+              "சங்கம்பாளையம் கிராமம், பொள்ளாச்சி வட்டம், கோயம்புத்தூர் மாவட்டம்."
+            ],
+            [
               "Survey No.",
               "19/B2A1B"
             ],
             [
-              "Approval",
-              "DTCP No. 182/2012, dated 20-12-2012"
+              "DTCP approval",
+              "No. 182/2012, dated 20-12-2012 (Sri Ragavendra Nagar)"
+            ],
+            [
+              "Approved by",
+              "Deputy Director (In-Charge), Town and Country Planning, Coimbatore Region, ந.க.எண்.3085/2012 கோ.ம.4, நாள்: 10.10.2012"
+            ],
+            [
+              "Plots 1 to 9",
+              "Sri Ragavendra Nagar Extension: Panchayat approval"
             ]
           ]
         },
@@ -373,9 +476,10 @@
         {
           "h": "Roads",
           "list": [
-            "A <b>23 ft</b> tar road runs through the layout from west to east.",
+            "A <b>24 ft</b> tar road runs through the layout from west to east.",
             "A <b>30 ft</b> road joins it from the north, beside plots 9 and 10.",
-            "The entrance is on the west side."
+            "Entrances are on the <b>north</b> and <b>west</b> sides.",
+            "The west entrance is reached by a <b>30 ft</b> road from the Pollachi Western Bypass."
           ]
         },
         {

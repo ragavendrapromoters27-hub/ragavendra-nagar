@@ -12,7 +12,7 @@ const GLASS = '#3d4a57', TRIM = '#f4f2ec', STOREY = 3.2, RAD = Math.PI / 180;
 
 /** true when the point is on (or within pad metres of) a traced building or its paved / earth ground */
 export function onBuilding(x, z, pad = 0) {
-  return (S.layout.buildings || []).some(b => {
+  return [...(S.layout.buildings || []), ...(S.layout.landmarkModels || []).filter(b => b.s)].some(b => {
     const a = (b.a || 0) * RAD, dx = x - b.c[0], dz = z - b.c[1];
     const u = dx * Math.cos(a) - dz * Math.sin(a), v = dx * Math.sin(a) + dz * Math.cos(a);
     return Math.abs(u) < b.s[0] / 2 + pad && Math.abs(v) < b.s[1] / 2 + pad;
@@ -119,6 +119,19 @@ const TYPES = {
     // the tall front wall on the highway side
     out.push(box(0.8, eave + 0.6, d + 1.5, w / 2 + 0.4, 0, 0, wall), box(0.8, h - eave + 0.4, d * 0.62, w / 2 + 0.4, eave + 0.6, 0, wall), box(0.12, 3.6, d * 0.4, w / 2 + 0.85, 0.2, 0, GLASS));
   },
+  // a sweet shop: counter under a striped awning, and a sign board
+  stall(out, { s: [w, d], h, wall, roof }) {
+    out.push(box(w, h, d, 0, 0, 0, wall), box(w + 0.6, 0.3, d + 0.6, 0, h, 0, roof), box(w * 0.86, 1.7, 0.3, 0, h + 0.3, d / 2 - 0.2, roof), box(w * 0.7, 0.5, 0.1, 0, h + 0.9, d / 2, '#ffffff'));
+    out.push(box(w * 0.8, 1.6, 0.1, 0, 1.4, d / 2 + 0.05, GLASS), box(w * 0.86, 1.1, 1, 0, 0, d / 2 + 0.6, '#b98ad6'));
+    const N = 10, sw = (w + 0.4) / N;
+    for (let i = 0; i < N; i++) out.push(paint(new THREE.BoxGeometry(sw, 0.12, 2.8).rotateX(0.35).translate(-w / 2 - 0.2 + sw * (i + 0.5), 3.5, d / 2 + 1.2), i % 2 ? '#ffffff' : roof));
+  },
+  // a bus shelter, open towards the road (+z)
+  busstop(out, { s: [w, d], h, wall, roof }) {
+    out.push(box(w + 1, 0.15, d + 1, 0, 0, 0, '#c9c6be'), box(w + 0.8, 0.25, d + 0.8, 0, h, 0, roof), box(w, h - 0.8, 0.12, 0, 0.6, -d / 2, '#a9dcf5'), box(0.12, h - 0.8, d * 0.8, -w / 2, 0.6, 0, wall));
+    for (const x of [-w / 2, 0, w / 2]) for (const z of [-d / 2, d / 2]) out.push(box(0.18, h, 0.18, x, 0, z, '#2b3038'));
+    out.push(box(w * 0.7, 0.2, 0.9, 0, 0.7, -d / 2 + 0.9, '#e8892b'), box(0.16, 4.6, 0.16, w / 2 + 1.4, 0, d / 2, '#2b3038'), box(1.5, 1.5, 0.14, w / 2 + 1.4, 3.4, d / 2 + 0.1, wall));
+  },
   tower(out, { s: [w], h, wall, roof }) {
     const r = w / 2, y = h * 0.6;
     for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; out.push(box(0.4, y, 0.4, Math.cos(a) * r * 0.75, 0, Math.sin(a) * r * 0.75, wall)); }
@@ -127,7 +140,7 @@ const TYPES = {
   },
 };
 
-function place(out, b, R) {
+export function place(out, b, R) {
   const parts = [], m = new THREE.Matrix4().makeRotationY((b.a || 0) * RAD).setPosition(b.c[0], 0, b.c[1]);
   (TYPES[b.t] || TYPES.house)(parts, b, R);
   parts.forEach(g => out.push(g.applyMatrix4(m)));

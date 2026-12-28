@@ -22,6 +22,9 @@ function roadText(p) {
   return p.roadFt ? `${p.roadFt} ft road` : '—';
 }
 
+/** the part of the layout a plot belongs to and its approval (project.json "approvals") */
+const approvalOf = n => (S.project.approvals || []).find(a => (a.plots || []).includes(n)) || {};
+
 const facingList = p => p.facing.filter((f, i) => i === 0 || p.front[i] >= 3);
 
 export function showPlot(n) {
@@ -31,11 +34,12 @@ export function showPlot(n) {
   const P = S.project, st = statusOf(n), sold = S.hasStatus && st === 'sold';
   const corner = p.corner ?? facingList(p).length > 1;
   $('cTitle').textContent = `Plot No. ${n}`;
-  $('cSub').textContent = [facingList(p)[0] ? `${facingList(p)[0]} facing` : '', corner ? 'Corner plot' : '', (!p.noApproval && P.approvalShort) || ''].filter(Boolean).join(' · ');
+  $('cSub').textContent = [facingList(p)[0] ? `${facingList(p)[0]} facing` : '', corner ? 'Corner plot' : '', approvalOf(n).approval || P.approvalShort || ''].filter(Boolean).join(' · ');
   const C = P.colors?.status || {};
   const rows = [];
   // Sold: white text on red in the card (the plot on the map keeps its status colour)
   if (S.hasStatus) rows.push(['Status', sold ? `<span class="stp sold">${esc(statusName(n))}</span>` : `<span class="stp" style="background:${esc(C[st] || '#ddd')}">${esc(statusName(n))}</span>`]);
+  if (approvalOf(n).layout) rows.push(['Layout', esc(approvalOf(n).layout)]);
   rows.push(['Area (approx.)', esc(areaText(p.area, p.areaSqft, p.areaCent))]);
   rows.push(['Sides (ft)', esc(sideTexts(p).join(' × '))]);
   rows.push(['Facing', esc(facingList(p).join(', ') || '—')]);

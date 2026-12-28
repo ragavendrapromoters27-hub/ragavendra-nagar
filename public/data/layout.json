@@ -33,14 +33,13 @@
    "facing": ["North"],
    "front": [9.53],
    "road": "r23",
-   "roadFt": 23,
+   "roadFt": 24,
    "corner": false,
    "areaSqft": 1662.5,
    "areaCent": 3.81,
    "sheetLabels": ["31.25", "50", "35.25", "50"],
    "planSides": [50, 31.25, 50, 35.25],
-   "sheetEdgeLabels": ["50", "31.25", "50", "35.25"],
-   "noApproval": true
+   "sheetEdgeLabels": ["50", "31.25", "50", "35.25"]
   },
   {
    "n": 2,
@@ -55,14 +54,13 @@
    "facing": ["North"],
    "front": [9.14],
    "road": "r23",
-   "roadFt": 23,
+   "roadFt": 24,
    "corner": false,
    "areaSqft": 1500,
    "areaCent": 3.44,
    "sheetLabels": ["30", "50", "30", "50"],
    "planSides": [50, 30, 50, 30],
-   "sheetEdgeLabels": ["50", "30", "50", "30"],
-   "noApproval": true
+   "sheetEdgeLabels": ["50", "30", "50", "30"]
   },
   {
    "n": 3,
@@ -77,14 +75,13 @@
    "facing": ["North"],
    "front": [9.14],
    "road": "r23",
-   "roadFt": 23,
+   "roadFt": 24,
    "corner": false,
    "areaSqft": 1500,
    "areaCent": 3.44,
    "sheetLabels": ["30", "50", "30", "50"],
    "planSides": [50, 30, 50, 30],
-   "sheetEdgeLabels": ["50", "30", "50", "30"],
-   "noApproval": true
+   "sheetEdgeLabels": ["50", "30", "50", "30"]
   },
   {
    "n": 4,
@@ -99,14 +96,13 @@
    "facing": ["North"],
    "front": [11.58],
    "road": "r23",
-   "roadFt": 23,
+   "roadFt": 24,
    "corner": false,
    "areaSqft": 1900,
    "areaCent": 4.36,
    "sheetLabels": ["38", "50", "38", "50"],
    "planSides": [50, 38, 50, 38],
-   "sheetEdgeLabels": ["50", "38", "50", "38"],
-   "noApproval": true
+   "sheetEdgeLabels": ["50", "38", "50", "38"]
   },
   {
    "n": 5,
@@ -121,14 +117,13 @@
    "facing": ["North"],
    "front": [11.58],
    "road": "r23",
-   "roadFt": 23,
+   "roadFt": 24,
    "corner": false,
    "areaSqft": 1900,
    "areaCent": 4.36,
    "sheetLabels": ["38", "50", "38", "50"],
    "planSides": [50, 38, 50, 38],
-   "sheetEdgeLabels": ["50", "38", "50", "38"],
-   "noApproval": true
+   "sheetEdgeLabels": ["50", "38", "50", "38"]
   },
   {
    "n": 6,
@@ -143,14 +138,13 @@
    "facing": ["North"],
    "front": [14.71],
    "road": "r23",
-   "roadFt": 23,
+   "roadFt": 24,
    "corner": false,
    "areaSqft": 2412.5,
    "areaCent": 5.54,
    "sheetLabels": ["48.25", "50", "48.25", "50"],
    "planSides": [50, 48.25, 50, 48.25],
-   "sheetEdgeLabels": ["50", "48.25", "50", "48.25"],
-   "noApproval": true
+   "sheetEdgeLabels": ["50", "48.25", "50", "48.25"]
   },
   {
    "n": 7,
@@ -165,14 +159,13 @@
    "facing": ["North"],
    "front": [11.2],
    "road": "r23",
-   "roadFt": 23,
+   "roadFt": 24,
    "corner": false,
    "areaSqft": 1737.5,
    "areaCent": 3.99,
-   "sheetLabels": ["36.75", "50.16", "32.75", "50"],
-   "planSides": [50, 36.75, 50.16, 32.75],
-   "sheetEdgeLabels": ["50", "36.75", "50.16", "32.75"],
-   "noApproval": true
+   "sheetLabels": ["36.25", "53.5", "30.75", "51.25"],
+   "planSides": [51.25, 36.25, 53.5, 30.75],
+   "sheetEdgeLabels": ["51.25", "36.25", "53.5", "30.75"]
   },
   {
    "n": 8,
@@ -184,16 +177,16 @@
    ],
    "area": 120.93,
    "c": [33.52, -3.26],
-   "facing": ["South", "West"],
-   "front": [11.59, 10.06],
-   "road": "r23",
-   "roadFt": 23,
+   "facing": ["West", "South"],
+   "front": [10.06, 11.59],
+   "road": "r30",
+   "roadFt": 30,
    "corner": true,
    "areaSqft": 1308.81,
    "areaCent": 3,
-   "sheetLabels": ["40.88", "33.13", "38.01", "33"],
-   "planSides": [33, 40.88, 33.13, 38.01],
-   "sheetEdgeLabels": ["33", "40.88", "33.13", "38.01"]
+   "sheetLabels": ["41.25", "32.75", "38.5", "33"],
+   "planSides": [33, 41.25, 32.75, 38.5],
+   "sheetEdgeLabels": ["33", "41.25", "32.75", "38.5"]
   },
   {
    "n": 9,
@@ -272,7 +265,7 @@
    "facing": ["South"],
    "front": [9.14],
    "road": "r23",
-   "roadFt": 23,
+   "roadFt": 24,
    "corner": false,
    "areaSqft": 1890,
    "areaCent": 4.34,
@@ -293,7 +286,7 @@
    "facing": ["South"],
    "front": [9.14],
    "road": "r23",
-   "roadFt": 23,
+   "roadFt": 24,
    "corner": false,
    "areaSqft": 1890,
    "areaCent": 4.34,
@@ -314,7 +307,7 @@
    "facing": ["South"],
    "front": [9.14],
    "road": "r23",
-   "roadFt": 23,
+   "roadFt": 24,
    "corner": false,
    "areaSqft": 1890,
    "areaCent": 4.34,
@@ -335,7 +328,7 @@
    "facing": ["South"],
    "front": [13.03],
    "road": "r23",
-   "roadFt": 23,
+   "roadFt": 24,
    "corner": false,
    "areaSqft": 3168,
    "areaCent": 7.27,
@@ -347,9 +340,9 @@
  "roads": [
   {
    "id": "r23",
-   "name": "23 ft Road",
+   "name": "24 ft Road",
    "w": 7.01,
-   "wft": 23,
+   "wft": 24,
    "pts": [
     [-38.18, 5.33],
     [38.77, 5.33]
@@ -366,6 +359,7 @@
    ]
   }
  ],
+ "northEntrance": [22.94, -17.37],
  "extRoads": [],
  "localRoads": [
   {
@@ -378,14 +372,46 @@
   },
   {
    "k": "residential",
-   "w": 6.5,
+   "w": 9.1,
    "pts": [
     [-62, 57.5],
     [-65, 26],
     [-65, 5.3],
+    [-64.6, -37.7]
+   ]
+  },
+  {
+   "k": "residential",
+   "w": 6.5,
+   "pts": [
     [-64.6, -37.7],
     [-65.3, -86.3],
     [-66, -129.8]
+   ]
+  },
+  {
+   "k": "residential",
+   "w": 5.5,
+   "pts": [
+    [-64.6, -37.7],
+    [-129, -35]
+   ]
+  },
+  {
+   "k": "residential",
+   "w": 5,
+   "pts": [
+    [-65, 10.4],
+    [-129, 10.4]
+   ]
+  },
+  {
+   "k": "residential",
+   "w": 5,
+   "pts": [
+    [158.5, -178.4],
+    [176, -180.6],
+    [294, -181]
    ]
   },
   {
@@ -474,7 +500,8 @@
  "mainRoads": [
   {
    "at": [14, 70.7],
-   "name": "Pollachi – Palakkad National Highway",
+   "name": "Pollachi Western Bypass – NH",
+   "dist": "70 m",
    "k": "primary",
    "w": 9
   }
@@ -1360,8 +1387,8 @@
   },
   {
    "t": "tower",
-   "c": [-78, -88.6],
-   "s": [6, 6],
+   "c": [-21.3, -21.1],
+   "s": [5.6, 5.6],
    "h": 14,
    "wall": "#f2efe8",
    "roof": "#d98a45"
@@ -1440,7 +1467,7 @@
   }
  ],
  "canal": {
-  "dry": true,
+  "dry": false,
   "w": 2,
   "pts": [
    [-245, 45],
@@ -1461,7 +1488,7 @@
   "culverts": [
    {
     "c": [-64.2, 34.2],
-    "s": [8.5, 5]
+    "s": [11, 5]
    }
   ]
  },
@@ -1587,6 +1614,16 @@
    ]
   }
  ],
+ "directions": [
+  [205, 73.5],
+  [196.4, 77.2],
+  [93.7, 82.9],
+  [14, 70.7],
+  [-62, 57.2],
+  [-65, 26],
+  [-65, 5.3],
+  [-37, 5.3]
+ ],
  "commonUse": [],
  "surroundings": [
   {
@@ -1613,6 +1650,157 @@
    "label": "Subhash College Playground",
    "p": [-159.5, -31],
    "wide": true
+  },
+  {
+   "label": "30 ft Road",
+   "p": [-64.6, 21],
+   "wide": true,
+   "road": true
+  },
+  {
+   "label": "💧 Overhead Water Tank",
+   "p": [-21.3, -21.1],
+   "y": 15,
+   "only3d": true,
+   "wide": false,
+   "mark": true
+  },
+  {
+   "label": "🏫 SV Matric School",
+   "p": [-243, -22],
+   "wide": true,
+   "mark": true
+  },
+  {
+   "label": "🏛️ Hare Krishna Event Hall",
+   "p": [168, 42],
+   "wide": true,
+   "mark": true
+  },
+  {
+   "label": "🏫 Siwalik School",
+   "p": [278, 116],
+   "wide": true,
+   "mark": true
+  },
+  {
+   "label": "🏛️ IMA Hall",
+   "p": [490, 108],
+   "wide": true,
+   "mark": true
+  },
+  {
+   "label": "🍬 Arulmigu Mariamman Sweets",
+   "p": [-321, -207],
+   "wide": true,
+   "mark": true
+  },
+  {
+   "label": "🚌 Sakthi Mill Bus Stop",
+   "p": [151, 177],
+   "arrow": true,
+   "phoneName": "🚌 Bus Stop",
+   "wide": true,
+   "mark": true
+  },
+  {
+   "label": "🎈 TNIBF",
+   "p": [-60, 146],
+   "wide": true,
+   "mark": true
+  },
+  {
+   "label": "🎈 Tamil Nadu International Balloon Festival 2014 – 2026",
+   "p": [-100, 208],
+   "wide": true,
+   "mark": true
+  }
+ ],
+ "landmarkModels": [
+  {
+   "t": "block",
+   "c": [-243, -22],
+   "s": [34, 13],
+   "h": 9.6,
+   "wall": "#f1e3c2",
+   "roof": "#b9b4a8"
+  },
+  {
+   "t": "block",
+   "c": [278, 116],
+   "s": [38, 14],
+   "h": 9.6,
+   "a": 17,
+   "wall": "#f3ead6",
+   "roof": "#b9b4a8"
+  },
+  {
+   "t": "hall",
+   "c": [490, 108],
+   "s": [32, 22],
+   "h": 9,
+   "a": 8,
+   "wall": "#efe4cf",
+   "roof": "#c9803f"
+  },
+  {
+   "t": "stall",
+   "c": [-321, -207],
+   "s": [15, 10],
+   "h": 5,
+   "wall": "#fff3e2",
+   "roof": "#e0567f"
+  },
+  {
+   "t": "busstop",
+   "c": [151, 177],
+   "s": [12, 4],
+   "h": 3.6,
+   "a": 63,
+   "wall": "#1f6fc2",
+   "roof": "#1f4f8c"
+  },
+  {
+   "t": "balloon",
+   "c": [-100, 140],
+   "y": 9,
+   "r": 13,
+   "colors": ["#e4572e", "#f3a712", "#2a9d8f", "#f1e9da"]
+  },
+  {
+   "t": "balloon",
+   "c": [-138, 128],
+   "y": 22,
+   "r": 9,
+   "colors": ["#c1121f", "#fdf0d5"]
+  },
+  {
+   "t": "balloon",
+   "c": [-64, 128],
+   "y": 26,
+   "r": 8,
+   "colors": ["#2b59c3", "#ffd166", "#ef476f"]
+  },
+  {
+   "t": "balloon",
+   "c": [-134, 170],
+   "y": 1,
+   "r": 9,
+   "colors": ["#f9c74f", "#f94144", "#277da1"]
+  },
+  {
+   "t": "balloon",
+   "c": [-66, 168],
+   "y": 3,
+   "r": 8,
+   "colors": ["#ffffff", "#2a9d8f", "#d62828"]
+  },
+  {
+   "t": "balloon",
+   "c": [-102, 188],
+   "y": 30,
+   "r": 7,
+   "colors": ["#7b2cbf", "#ffc6ff", "#ffffff"]
   }
  ],
  "cameras": {
@@ -1623,6 +1811,15 @@
    "landscape": {
     "pos": [-71, 189, 143.6],
     "target": [25, 0, -12]
+   }
+  },
+  "directions": {
+   "label": "Directions",
+   "pos": [-60, 150, 45],
+   "target": [65, 0, 45],
+   "landscape": {
+    "pos": [45, 165, 255],
+    "target": [62, 0, 35]
    }
   },
   "top": {
