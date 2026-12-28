@@ -40,15 +40,6 @@ function preset(name) {
   return c?.landscape && camera.aspect >= 1 ? { ...c, ...c.landscape } : c;
 }
 
-/** A preset as the 3D view shows it on this screen: { pos, target, fov, at: the target's pixel } (the satellite map opens on the same view). */
-export function presetView(name) {
-  const c = preset(name);
-  if (!c) return null;
-  const target = V(c.target);
-  const o = camera.view?.enabled ? camera.view : { offsetX: 0, offsetY: 0 };
-  return { pos: fit(V(c.pos), target, capFor(name)), target, fov: camera.fov, at: [innerWidth / 2 - o.offsetX, innerHeight / 2 - o.offsetY] };
-}
-
 export function presetNames() { return Object.keys(S.layout.cameras || {}); }
 
 export function go(name, secs) {

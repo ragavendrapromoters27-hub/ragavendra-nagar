@@ -7,27 +7,17 @@ import { groundAt, flat, setSeaLevel, atSeaLevel } from './ground.js';
 import { CAL, centre, entrance, svgLabel, labelList, areaBox, startLL, isTall, homeRange, siteSpan } from './shared.js';
 import { DG } from './geo.js';
 import { routeArrows, chevronAt } from '../data/route.js';
-import { bigness, presetView } from '../scene/cameras.js';
+import { bigness } from '../scene/cameras.js';
 import { makePointers, safeRect } from '../scene/pointers.js';
 
-// The map opens on the same view as the 3D view's Aerial 3D (startView).
+// The map opens 740 m out (startRange), with the whole layout and its surroundings in view.
 // Landmarks that are off screen get an arrow at the screen edge. Zooming out goes to about farRange(), where the
 // villages, highway and railway are in view and the layout is picked out by its yellow boundary and a big name tag.
 // Park / temple / road labels only appear when zoomed in (closer than DETAIL_R).
+const START_TILT = 40;
 /** how much further out to stand so the site fits the free area instead of the whole screen */
 const fitFree = (w = innerWidth, h = innerHeight) => { const R = safeRect(); return Math.min(1.8, Math.max(1, h / (R.b - R.t), w / (R.r - R.l))); };
-const FOV = 35 * DG;   // Google's vertical field of view (checked against the drawn boundary)
-/** The opening view: the 3D view's "Aerial 3D" (layout.json cameras.aerial), so both views open alike. Same spot, angle
- *  and direction; the distance is changed for Google's narrower lens, so things come out the same size. h: map height.
- *  -> { spot: [x, z], range, tilt, turn: degrees clockwise from the layout's north, at: where the spot sits on the screen } */
-const startView = (h = innerHeight) => {
-  const v = presetView('aerial');
-  if (!v) return { spot: centre(), range: 740, tilt: 40, turn: 90, at: safeRect() };
-  const dx = v.target.x - v.pos.x, dy = v.pos.y - v.target.y, dz = v.target.z - v.pos.z, flat = Math.hypot(dx, dz);
-  const range = Math.hypot(flat, dy) * Math.tan((v.fov * DG) / 2) / Math.tan(FOV / 2) * (h / innerHeight);
-  return { spot: [v.target.x, v.target.z], range: Math.min(DETAIL_R - 20, range), tilt: Math.atan2(flat, dy) / DG, turn: Math.atan2(dx, -dz) / DG, at: { l: v.at[0], r: v.at[0], t: v.at[1], b: v.at[1] } };
-};
-const startRange = () => startView().range;
+const startRange = () => 740;   // metres from the site, on every screen (the balloons beside the bypass are in view; keep below DETAIL_R)
 const farRange = () => Math.max(3500, homeRange()) * (isTall() ? 1.25 : 1);
 const DETAIL_R = 800;
 
@@ -64,7 +54,7 @@ export async function build3D(el, ctx) {
   const home = () => { const [cx, cz] = centre(), E = entrance(); return geo.ll(cx + (E[0] - cx) * 0.15, cz + (E[1] - cz) * 0.15); };
   const ar = areaBox(geo);
   const map = new Map3DElement({
-    center: { ...startLL(geo), altitude: GA }, range: geo ? startRange() : 1500, tilt: geo ? startView().tilt : 0, heading: geo ? (geo.north + startView().turn + 360) % 360 : 0, mode: LM.mapType,
+    center: { ...startLL(geo), altitude: GA }, range: geo ? startRange() : 1500, tilt: geo ? START_TILT : 0, heading: geo ? geo.view : 0, mode: LM.mapType,
     // Google keeps the camera itself (not the spot it looks at) inside the bounds, and from far out the camera
     // stands a couple of km back from the site: the box allows for that.
     ...(ar ? { bounds: grow(ar, farRange() * 1.35 * 0.8), maxAltitude: GA + farRange() * 1.4 } : {}),
@@ -241,6 +231,7 @@ export async function build3D(el, ctx) {
   // Where a spot lands on the screen, from the camera numbers (Google gives no projection for the 3D map).
   // the map element's size (on phones it stops at the footer bar, so it is shorter than the window)
   const vw = () => map.clientWidth || innerWidth, vh = () => map.clientHeight || innerHeight;
+  const FOV = 35 * DG;   // Google's vertical field of view (checked against the drawn boundary)
   const camNow = () => ({ center: map.center, tilt: map.tilt, heading: map.heading, range: map.range });
   const project = (x, z, V = camNow()) => {
     const c = V.center; if (!c) return null;
@@ -286,9 +277,16 @@ export async function build3D(el, ctx) {
     V.center = { lat: c.lat + n / 111320, lng: c.lng + e / (111320 * Math.cos(c.lat * DG)), altitude: c.altitude ?? GA };
     return Math.hypot(tx - p.x, ty - p.y);
   };
+  // On phones the opening view looks a little to the side of the site, towards the balloons, so both are on the narrow screen.
+  const startSpot = () => {
+    const c = centre(), B = isTall() ? (S.layout.landmarkModels || []).filter(b => b.t === 'balloon') : [];
+    if (!B.length) return c;
+    const mid = k => B.reduce((s, b) => s + b.c[k], 0) / B.length;
+    return [0, 1].map(k => c[k] + (mid(k) - c[k]) * 0.34);
+  };
   const startCam = () => {
-    const { spot, range, tilt, turn, at } = startView(vh()), V = { center: { ...geo.ll(...spot), altitude: GA }, range, tilt, heading: (geo.north + turn + 360) % 360 };
-    for (let i = 0; i < 4; i++) aim(V, spot, at);
+    const [cx, cz] = startSpot(), V = { center: { ...geo.ll(cx, cz), altitude: GA }, range: startRange(), tilt: START_TILT, heading: geo.view };
+    for (let i = 0; i < 4; i++) aim(V, [cx, cz]);
     return V;
   };
   // Google shifts the opening camera a little on its own; once the map has settled, slide it back onto the site.
@@ -301,7 +299,7 @@ export async function build3D(el, ctx) {
       if (P && c && Math.hypot((P.center.lat - c.lat) * 111320, (P.center.lng - c.lng) * 111320 * Math.cos(c.lat * DG)) > 2) setCam(P); else aimLeft = 0;
       return;
     }
-    const V = camNow(), O = startView(vh()), err = aim(V, O.spot, O.at);
+    const V = camNow(), err = aim(V, startSpot());
     if (err > 12) map.center = V.center; else aimLeft = 0;
   });
   if (import.meta.env.DEV) window.__mapDbg = { project, S, map };   // for checking the arrows by hand
