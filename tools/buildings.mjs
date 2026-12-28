@@ -13,7 +13,8 @@ const HOUSES = [
   [390, 423, 430, 438, 1, '#d9cfc8', '#b9a8a4', 'shed'], [510, 412, 536, 433, 2, '#f0e0b8', '#b95a5a'], [512, 445, 545, 471, 2, '#ead9d0', CONC],
   [563, 437, 620, 464, 2, '#f4efe2', '#b8975a'], [586, 383, 618, 428, 2, '#cfcac0', CONC], [590, 471, 619, 511, 2, '#eeeae4', CONC],
   [584, 533, 614, 558, 1, '#aeaaa2', CONC],
-  [352, 607, 366, 648, 1, WHITE, '#eef1f4', 'shed'], [386, 605, 405, 648, 1, WHITE, '#eef1f4', 'shed'], [407, 600, 444, 648, 1, '#e4e0d8', CONC], [445, 627, 484, 648, 1, '#e4e0d8', CONC],
+  // (this compound is set 12 px north of the photo: the plan puts the entrance road, and so road B, a little further north)
+  [352, 595, 366, 636, 1, WHITE, '#eef1f4', 'shed'], [386, 593, 405, 636, 1, WHITE, '#eef1f4', 'shed'], [407, 588, 444, 636, 1, '#e4e0d8', CONC], [445, 615, 484, 636, 1, '#e4e0d8', CONC],
   [398, 680, 436, 728, 2, '#f3efe6', CONC], [437, 690, 480, 726, 1, '#dcdadb', '#b9bcc4'],
   // between the west road and the 30 ft road
   [641, 436, 674, 453, 2, '#e7c9c2', CONC], [678, 387, 708, 420, 2, '#8edcd2', CONC], [713, 381, 748, 418, 2, '#a6e0d6', CONC],

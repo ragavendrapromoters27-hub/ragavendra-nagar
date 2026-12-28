@@ -33,21 +33,30 @@ export function showPlot(n) {
   current = { kind: 'plot', n };
   const P = S.project, st = statusOf(n), sold = S.hasStatus && st === 'sold';
   const corner = p.corner ?? facingList(p).length > 1;
-  $('cTitle').textContent = `Plot No. ${n}`;
-  $('cSub').textContent = [facingList(p)[0] ? `${facingList(p)[0]} facing` : '', corner ? 'Corner plot' : '', approvalOf(n).approval || P.approvalShort || ''].filter(Boolean).join(' · ');
+  $('cTitle').textContent = p.bulk ? p.bulk.title : `Plot No. ${n}`;
+  if (sold) {   // a sold plot: no details, no buttons, just SOLD OUT
+    $('cSub').textContent = $('cNote').textContent = '';
+    $('cTab').innerHTML = '<tr><td class="soldout">SOLD OUT</td></tr>';
+    $('cWa').hidden = $('cShare').hidden = true;
+    return open();
+  }
+  $('cSub').textContent = [p.bulk ? p.bulk.sites : '', !p.bulk && facingList(p)[0] ? `${facingList(p)[0]} facing` : '', corner && !p.bulk ? 'Corner plot' : '', approvalOf(n).approval || P.approvalShort || ''].filter(Boolean).join(' · ');
   const C = P.colors?.status || {};
   const rows = [];
-  // Sold: white text on red in the card (the plot on the map keeps its status colour)
-  if (S.hasStatus) rows.push(['Status', sold ? `<span class="stp sold">${esc(statusName(n))}</span>` : `<span class="stp" style="background:${esc(C[st] || '#ddd')}">${esc(statusName(n))}</span>`]);
-  if (approvalOf(n).layout) rows.push(['Layout', esc(approvalOf(n).layout)]);
+  if (S.hasStatus) rows.push(['Status', `<span class="stp" style="background:${esc((p.bulk && st === 'available' && P.colors?.bulk) || C[st] || '#ddd')}">${esc(statusName(n))}</span>`]);
+  if (approvalOf(n).layout && !p.bulk) rows.push(['Layout', esc(approvalOf(n).layout)]);
   rows.push(['Area (approx.)', esc(areaText(p.area, p.areaSqft, p.areaCent))]);
-  rows.push(['Sides (ft)', esc(sideTexts(p).join(' × '))]);
-  rows.push(['Facing', esc(facingList(p).join(', ') || '—')]);
-  const fr = frontText(p);
-  if (fr) rows.push(['Main frontage', `${fr.exact ? '' : '≈ '}${fr.text} ft`]);
-  rows.push(['Abutting road', esc(roadText(p))]);
+  if (p.bulk) rows.push(...p.bulk.rows.map(r => r.map(esc)));
+  else {
+    rows.push(['Sides (ft)', esc(sideTexts(p).join(' × '))]);
+    rows.push(['Facing', esc(facingList(p).join(', ') || '—')]);
+    const fr = frontText(p);
+    if (fr) rows.push(['Main frontage', `${fr.exact ? '' : '≈ '}${fr.text} ft`]);
+    rows.push(['Abutting road', esc(roadText(p))]);
+  }
   $('cTab').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
-  $('cWaText').textContent = sold ? 'Ask about similar plots' : 'Enquire on WhatsApp';
+  $('cTab').classList.toggle('tight', !!p.bulk);
+  $('cWaText').textContent = 'Enquire on WhatsApp';
   $('cWa').hidden = false;
   $('cShare').hidden = false;
   $('cNote').textContent = [P.contact?.whatsappDisplay ? `WhatsApp ${P.contact.whatsappDisplay}` : '', 'Areas are approximate.'].filter(Boolean).join(' · ');
@@ -119,6 +128,8 @@ export const clean = t => String(t).replace(/\s*\{link\}/g, '').replace(/[ \t]+/
 export function waMessage(kind, n, name) {
   const P = S.project, M = P.messages || {};
   const sold = S.hasStatus && statusOf(n) === 'sold';
+  const b = plot(n)?.bulk;
+  if (b && !sold) return clean(fill(M.bulk || 'Hi, is the {title} ({sites}) in {layout} still available?', { ...b, layout: P.name }));
   const tpl = sold ? (name ? M.soldLead : M.soldSkip) : (name ? M.lead : M.skip);
   // no page link in the message: just the plot and the question
   return clean(fill(tpl || 'Hi, is plot {n} in {layout} still available?', { name, n, layout: P.name, link: '', place: P.place || '' }));
@@ -136,9 +147,10 @@ export function initCard() {
   $('cShare').addEventListener('click', async () => {
     const n = cardPlot(); if (n == null) return;
     const P = S.project, u = plotUrl(n), b = $('cShare'), M = P.messages || {};
-    const vars = { n, layout: P.name, place: P.place || '' };
+    const blk = plot(n)?.bulk, vars = { n, ...blk, layout: P.name, place: P.place || '' };
+    const title = blk ? '{title} ({sites}) – {layout}' : M.shareTitle, text = blk ? '{title} ({sites}) in {layout}, {place}' : M.shareText;
     try {
-      if (navigator.share) { await navigator.share({ title: fill(M.shareTitle || 'Plot No. {n} – {layout}', vars), text: fill(M.shareText || 'Plot No. {n} in {layout}', vars), url: u }); return; }
+      if (navigator.share) { await navigator.share({ title: fill(title || 'Plot No. {n} – {layout}', vars), text: fill(text || 'Plot No. {n} in {layout}', vars), url: u }); return; }
       await navigator.clipboard.writeText(u);
       b.textContent = 'Link copied ✓';
       setTimeout(() => (b.textContent = 'Share this plot'), 2000);

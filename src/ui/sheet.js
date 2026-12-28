@@ -35,7 +35,7 @@ function contactHTML() {
 }
 
 export function initSheet() {
-  const P = S.project, vars = { plots: S.layout.plots.length, available: statusCounts().available, disclaimer: P.disclaimer || '' };
+  const P = S.project, vars = { plots: S.plotsByN.size, available: statusCounts().available, disclaimer: P.disclaimer || '' };
   $('peekStats').innerHTML = (P.peek || []).map(s => `<div><b>${esc(fill(s.value, vars))}</b>${esc(fill(s.label, vars))}</div>`).join('');
   $('peekAddr').textContent = P.addressLocal || '';
   if (P.lang) $('peekAddr').lang = P.lang;

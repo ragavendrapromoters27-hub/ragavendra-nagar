@@ -38,7 +38,7 @@
   "peek": [
     {
       "value": "{available}",
-      "label": "plots available"
+      "label": "plots, one block"
     },
     {
       "value": "{plots}",
@@ -59,6 +59,7 @@
     "website": "",
     "facebook": "https://www.facebook.com/SriRagavendraNagar/",
     "instagram": "https://www.instagram.com/sri_ragavendra_nagar/",
+    "droneVideo": "https://www.instagram.com/sri_ragavendra_nagar/",
     "office": "2/17, Mahalakshmi Nagar, Udumalai Road, Pollachi 642003"
   },
   "locality": {
@@ -114,7 +115,7 @@
             ""
           ],
           [
-            "New NH 83 – Coimbatore to Dindigul Highway",
+            "NH 83 Green Field Highway – Pollachi to Dindigul",
             ""
           ],
           [
@@ -306,6 +307,41 @@
     ],
     "note": "Achipatti, now a Panchayat, is expected to become a municipality in the coming years as Pollachi grows."
   },
+  "investment": {
+    "_help": "icon: city, civic, truck, road, campus. from -> to; tag: a small badge (optional).",
+    "button": "Value for Investment",
+    "title": "Value for Investment – Good ROI",
+    "intro": "In the coming years",
+    "items": [
+      {
+        "icon": "city",
+        "from": "Pollachi: Taluk",
+        "to": "District"
+      },
+      {
+        "icon": "civic",
+        "from": "Achipatti: Panchayat",
+        "to": "Municipality",
+        "tag": "Good ROI"
+      },
+      {
+        "icon": "truck",
+        "from": "NH 83 Coimbatore to Dindigul",
+        "to": "Busiest industrial roadway corridor"
+      },
+      {
+        "icon": "road",
+        "from": "Pollachi Western Bypass",
+        "to": "Easy roadway gateway to Kerala"
+      },
+      {
+        "icon": "campus",
+        "from": "Near Sakthi Mill: 37 acre land",
+        "to": "Future IT Park / Multispeciality Hospital"
+      }
+    ],
+    "note": "Expected developments, not yet confirmed. Returns are not guaranteed."
+  },
   "highlights": {
     "_help": "icon: power, water, road, trees, park, solar, light, cctv, star.",
     "title": "Highlights",
@@ -343,7 +379,8 @@
     "soldSkip": "Hi, plot {n} in {layout} shows as sold. Do you have similar plots available? Please share the price and details.",
     "general": "Hi, I'd like details of plots available in {layout}, {place}.",
     "shareTitle": "Plot No. {n} – {layout}",
-    "shareText": "Plot No. {n} in {layout}, {place}"
+    "shareText": "Plot No. {n} in {layout}, {place}",
+    "bulk": "Hi, is the Bulk Block (Sites 10 to 15, 27.79 cents) in {layout} still available? Please share the price and details."
   },
   "sizeBands": [
     1600,
@@ -360,6 +397,10 @@
       "East": "#8ed48a",
       "West": "#f7a3c6"
     },
+    "bulk": "#dba514",
+    "bulkMap": "#f0cf4a",
+    "soldOpacityMap": 0.3,
+    "roadMap": "#0c0c0e",
     "status": {
       "available": "#46b04a",
       "booked": "#f0a63a",
@@ -386,6 +427,7 @@
     "ground": "earth"
   },
   "landmarks": {
+    "highwayName": "NH 83 Green Field Highway – Pollachi to Dindigul",
     "highwayArrow": true,
     "placeArrows": false,
     "railArrow": false,
@@ -393,9 +435,30 @@
     "items": []
   },
   "loadingPlaces": [
-    { "icon": "🚌", "name": "Sakthi Mill Bus Stop", "dist": "1 min" },
-    { "icon": "🛣️", "name": "Pollachi Western Bypass – NH", "dist": "70 m" },
-    { "icon": "⚖️", "name": "Pollachi New Combined Court" }
+    {
+      "icon": "🚌",
+      "name": "Sakthi Mill Bus Stop",
+      "dist": "1 min"
+    },
+    {
+      "icon": "🏥",
+      "name": "Future IT Park / Multispeciality Hospital",
+      "dist": "Nearby"
+    },
+    {
+      "icon": "🏭",
+      "name": "Busiest Industrial Roadway Corridor",
+      "dist": "Nearby"
+    },
+    {
+      "icon": "🛣️",
+      "name": "Pollachi Western Bypass",
+      "dist": "1 min"
+    },
+    {
+      "icon": "⚖️",
+      "name": "Pollachi New Combined Court"
+    }
   ],
   "promo": {
     "show": false
@@ -458,23 +521,31 @@
           ]
         },
         {
-          "h": "Plots available now",
+          "h": "Bulk block for sale",
           "table": [
             [
-              "Plot 10",
-              "1,560 sq.ft · 3.58 cents · East"
+              "Sites",
+              "10 to 15, as one block"
             ],
             [
-              "Plot 11",
-              "1,703.5 sq.ft · 3.91 cents · East & South, corner"
+              "Area",
+              "12,102 sq.ft · 27.79 cents"
             ],
             [
-              "Plots 12, 13, 14",
-              "1,890 sq.ft · 4.34 cents each · South"
+              "South frontage",
+              "180 ft"
             ],
             [
-              "Plot 15",
-              "3,168 sq.ft · 7.27 cents · South"
+              "East frontage",
+              "58 ft"
+            ],
+            [
+              "Entrances",
+              "2: East and South"
+            ],
+            [
+              "Ideal for",
+              "Gated layout / Apartments / Villas"
             ]
           ]
         },
@@ -510,7 +581,7 @@
           "h": "Building on a plot",
           "list": [
             "Setbacks, coverage and height follow the Tamil Nadu Combined Development and Building Rules, 2019. Check with the local body before planning a building.",
-            "Plot 11 is a corner plot with a cut corner at the road junction."
+            "The bulk block (sites 10 to 15) has a 5 × 5 ft cut corner at the road junction."
           ]
         },
         {

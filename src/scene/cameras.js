@@ -40,6 +40,15 @@ function preset(name) {
   return c?.landscape && camera.aspect >= 1 ? { ...c, ...c.landscape } : c;
 }
 
+/** A preset as the 3D view shows it on this screen: { pos, target, fov, at: the target's pixel } (the satellite map opens on the same view). */
+export function presetView(name) {
+  const c = preset(name);
+  if (!c) return null;
+  const target = V(c.target);
+  const o = camera.view?.enabled ? camera.view : { offsetX: 0, offsetY: 0 };
+  return { pos: fit(V(c.pos), target, capFor(name)), target, fov: camera.fov, at: [innerWidth / 2 - o.offsetX, innerHeight / 2 - o.offsetY] };
+}
+
 export function presetNames() { return Object.keys(S.layout.cameras || {}); }
 
 export function go(name, secs) {
@@ -63,9 +72,12 @@ export function jump(name) {
 const closeUp = () => { const b = bbox(S.layout.boundary); return Math.max(0.7, Math.min(1, Math.hypot(b.w, b.d) / 300)); };
 
 /** Close view of one plot, looking from the south-west so the number reads upright. */
+/** how much further out to stand for a plot bigger than usual (a bulk block): 1 to 2 */
+export const bigness = p => { const xs = p.poly.map(q => q[0]), zs = p.poly.map(q => q[1]); return Math.min(2, Math.max(1, Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 27)); };
+
 export function flyToPlot(p) {
   const t = new THREE.Vector3(p.c[0], 0, p.c[1]);
-  const k = closeUp();
+  const k = closeUp() * bigness(p);
   moveTo(fit(new THREE.Vector3(p.c[0] - 26 * k, 42 * k, p.c[1] + 40 * k), t), t, 1.4);
 }
 
@@ -73,7 +85,7 @@ export function flyToPlot(p) {
 export function panToPlot(p, secs = 0.8) {
   const t = new THREE.Vector3(p.c[0], controls.target.y, p.c[1]);
   const off = camera.position.clone().sub(controls.target);
-  const near = fit(new THREE.Vector3(0, 84 * closeUp(), 0), new THREE.Vector3()).length() * 1.6;   // ≈ 2× the plot fly-to distance
+  const near = fit(new THREE.Vector3(0, 84 * closeUp(), 0), new THREE.Vector3()).length() * 1.6 * bigness(p);   // ≈ 2× the plot fly-to distance
   if (off.length() > near) off.setLength(near);
   moveTo(t.clone().add(off), t, secs);
 }

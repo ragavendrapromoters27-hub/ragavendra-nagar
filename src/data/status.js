@@ -7,7 +7,7 @@ export const statusName = n => { const v = statusOf(n); return v[0].toUpperCase(
 
 export function statusCounts() {
   const c = { available: 0, booked: 0, sold: 0 };
-  S.layout.plots.forEach(p => c[statusOf(p.n)]++);
+  S.layout.plots.forEach(p => { c[statusOf(p.n)] += p.members?.length || 1; });   // a bulk block counts all its sites
   return c;
 }
 
@@ -23,6 +23,7 @@ export function sizeBand(p) {
 /** CSS colour of a plot in the current colour mode. */
 export function plotColor(p) {
   const C = S.project.colors || {};
+  if (S.mode === 'status' && p.bulk && C.bulk && statusOf(p.n) === 'available') return C.bulk;   // a bulk block for sale has its own colour
   if (S.mode === 'status') return C.status?.[statusOf(p.n)] || '#e8b53a';
   if (S.mode === 'size') return (C.size || ['#bcd8ec', '#6fa8d6', '#2f6aa8'])[sizeBand(p)];
   return C.facing?.[facingKey(p)] || '#cccccc';
@@ -33,7 +34,9 @@ export function legendItems() {
   const C = S.project.colors || {};
   if (S.mode === 'status') {
     const c = statusCounts();
-    return STATUSES.map(s => [C.status[s], `${s[0].toUpperCase() + s.slice(1)} (${c[s]})`]);
+    // when everything still for sale is the bulk block, "Available" has the block's colour
+    const left = S.layout.plots.filter(p => statusOf(p.n) === 'available'), avail = left.length && left.every(p => p.bulk) && C.bulk;
+    return STATUSES.map(s => [(s === 'available' && avail) || C.status[s], `${s[0].toUpperCase() + s.slice(1)} (${c[s]})`]);
   }
   if (S.mode === 'size') {
     const [a, b] = S.project.sizeBands || [1345, 1615];

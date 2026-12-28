@@ -41,8 +41,16 @@
 a.act { text-decoration: none; }
 .act[hidden] { display: none; }
 #igBtn { color: #b5245c; }
-/* phones: WhatsApp, Instagram, Highlights, Locality and Offers as round icons, so the row fits */
-@media (max-width: 899.98px) { #waBtn, #igBtn, #hlBtn, #locBtn, #offerBtn { padding: 8px 9px; } #waBtn span, #igBtn span, #hlBtn span, #locBtn span, #offerBtn span { display: none; } #actions .act svg { width: 23px; height: 23px; } }
+#drBtn svg { color: #6d28d9; }
+#invBtn svg { color: #15803d; }
+/* phones: everything but Site Details as round icons, sized so that the whole row fits the screen */
+@media (max-width: 899.98px) {
+  #actions { gap: 4px; }
+  #actions .act:not(#detBtn) { justify-content: center; padding: 0; width: clamp(31px, calc((100vw - 134px) / 6), 44px); height: 42px; }
+  #actions .act:not(#detBtn) span { display: none; }
+  #actions .act svg { width: 23px; height: 23px; }
+  #detBtn { height: 42px; padding: 0 11px; font-size: 13px; }
+}
 #locBtn svg { color: #1877f2; }
 #locBtn svg path { stroke: #0b4aa8; stroke-width: .9; }
 #hlBtn svg { color: #ffb300; }

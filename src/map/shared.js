@@ -33,7 +33,7 @@ export function svgLabel(t, o = {}) {
 /** Labels for the map. withPlots: also one label per plot number (2D map / polygon fallback). */
 export function labelList(withPlots) {
   const L = [], acc = S.project.colors?.accent || '#1f6f5c';
-  if (withPlots) S.layout.plots.forEach(p => L.push({ t: String(p.n), x: p.c[0], z: p.c[1], plot: p.n, o: { fs: 12 } }));
+  if (withPlots) S.layout.plots.forEach(p => L.push({ t: p.bulk ? `${p.bulk.title} · ${p.bulk.sites}` : String(p.n), x: p.c[0], z: p.c[1], plot: p.n, o: { fs: 12 } }));
   const longest = pts => { let best = null, bl = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > bl) { bl = l; best = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; } } return [best, bl]; };
   (S.layout.roads || []).forEach(r => { const [m, l] = longest(r.pts); m && l > 40 && L.push({ t: r.name, x: m[0], z: m[1], road: true, o: { bg: '#2b3038', fg: '#ffffff', fs: 11, op: 0.85 } }); });
   const E = entrance();
@@ -41,7 +41,7 @@ export function labelList(withPlots) {
   const NE = S.layout.northEntrance;
   NE && L.push({ t: 'Entrance', x: NE[0], z: NE[1] - 2, o: { bg: '#f5c518', fg: '#222222', fs: 12 } });
   (S.layout.extRoads || []).forEach(r => { const [m] = longest(r.pts); m && L.push({ t: r.name, x: E[0] + 60, z: E[1] - (r.w || 8), o: { bg: '#2b3038', fg: '#ffffff', fs: 11, op: 0.85 } }); });
-  (S.layout.surroundings || []).forEach(n => { const p = n.p || n.poly?.[0]; p && !n.arrow && !n.only3d && L.push({ t: n.label, x: p[0], z: p[1], o: n.road ? { bg: '#2b3038', fg: '#ffffff', fs: 11, op: 0.85 } : n.mark ? { fs: 12, op: 0.95 } : { fs: 10, op: 0.6, fg: '#3b4656' } }); });
+  (S.layout.surroundings || []).forEach(n => { const p = n.p || n.poly?.[0]; p && !n.arrow && !n.only3d && L.push({ t: n.label, x: p[0], z: p[1], y: n.y, o: n.road ? { bg: '#2b3038', fg: '#ffffff', fs: 11, op: 0.85 } : n.mark ? { fs: 12, op: 0.95 } : { fs: 10, op: 0.6, fg: '#3b4656' } }); });
   (S.layout.commonUse || []).forEach(c => L.push({ t: c.title, x: c.c[0], z: c.c[1], cu: c.id, o: { bg: acc, fg: '#ffffff', fs: 11 } }));
   directionMarks().forEach(d => L.push({ t: d.t, x: d.x, z: d.z, dir: true, o: { bg: d.t === 'N' ? '#d23c3c' : '#1d2430', fg: '#ffffff', fs: 16, op: 0.92 } }));
   if (CAL) S.layout.boundary.forEach((p, i) => L.push({ t: String(i), x: p[0], z: p[1], o: { bg: S.map.corners?.[i] ? '#1f6f5c' : '#d23c3c', fg: '#ffffff', fs: 13 } }));

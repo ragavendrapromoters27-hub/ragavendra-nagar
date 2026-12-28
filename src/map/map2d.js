@@ -1,7 +1,10 @@
 // 2D satellite map (fallback when 3D Maps is not available): plot polygons in their colours.
-import { S, plot, emit } from '../state.js';
+import { S, plot, statusOf, emit } from '../state.js';
 import { plotColor } from '../data/status.js';
 import { CAL, centre, svgLabel, labelList, areaBox, startLL, roadQuads } from './shared.js';
+
+/** sold plots are see-through, as on the 3D map (project.json colors.soldOpacityMap) */
+const fill = p => (statusOf(p.n) === 'sold' ? S.project.colors?.soldOpacityMap ?? 0.88 : 0.88);
 
 export async function build2D(el, ctx) {
   const { Map: GMap, Polygon, Polyline } = await google.maps.importLibrary('maps');
@@ -49,9 +52,9 @@ export async function build2D(el, ctx) {
       geo = ctx.geo();
       items.forEach(x => x.setMap(null)); items = []; polys = {}; plotMarkers = []; otherMarkers = [];
       if (!geo) return;
-      (S.layout.roads || []).forEach(r => roadQuads(r).forEach(q => add(new Polygon({ map, paths: P(q), fillColor: '#4b5058', fillOpacity: 0.9, strokeWeight: 0, clickable: false, zIndex: 1 }))));
+      (S.layout.roads || []).forEach(r => roadQuads(r).forEach(q => add(new Polygon({ map, paths: P(q), fillColor: S.project.colors?.roadMap || '#4b5058', fillOpacity: 0.9, strokeWeight: 0, clickable: false, zIndex: 1 }))));
       S.layout.plots.forEach(p => {
-        const pg = add(new Polygon({ map, paths: P(p.poly), fillColor: plotColor(p), fillOpacity: 0.88, strokeColor: '#ffffff', strokeWeight: 1, clickable: !CAL, zIndex: 2 }));
+        const pg = add(new Polygon({ map, paths: P(p.poly), fillColor: plotColor(p), fillOpacity: fill(p), strokeColor: '#ffffff', strokeWeight: 1, clickable: !CAL, zIndex: 2 }));
         CAL || pg.addListener('click', () => ctx.onPlot(p.n, true));
         polys[p.n] = pg;
       });
@@ -69,7 +72,7 @@ export async function build2D(el, ctx) {
       showNums();
       G.recolor();
     },
-    recolor() { S.layout.plots.forEach(p => { const pg = polys[p.n]; if (!pg) return; const s = sel === p.n; pg.setOptions({ fillColor: s ? '#ffd54a' : plotColor(p), strokeColor: s ? '#ff7a00' : '#ffffff', strokeWeight: s ? 3 : 1, zIndex: s ? 3 : 2 }); }); },
+    recolor() { S.layout.plots.forEach(p => { const pg = polys[p.n]; if (!pg) return; const s = sel === p.n; pg.setOptions({ fillColor: s ? '#ffd54a' : plotColor(p), fillOpacity: s ? 0.88 : fill(p), strokeColor: s ? '#ff7a00' : '#ffffff', strokeWeight: s ? 3 : 1, zIndex: s ? 3 : 2 }); }); },
     select(n) { sel = n; G.recolor(); },
     flyPlot(n) { const p = plot(n); if (p && geo) { map.panTo(geo.ll(p.c[0], p.c[1])); map.setZoom(20); } },
     jumpPlot(n) { G.flyPlot(n); },

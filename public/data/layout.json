@@ -211,130 +211,40 @@
   },
   {
    "n": 10,
-   "poly": [
-    [2.51, -8.23],
-    [2.51, -17.37],
-    [18.36, -17.37],
-    [18.36, -8.23]
-   ],
-   "area": 144.93,
-   "c": [10.44, -12.8],
-   "facing": ["East"],
-   "front": [9.14],
-   "road": "r30",
-   "roadFt": 30,
-   "corner": false,
-   "areaSqft": 1560,
-   "areaCent": 3.58,
-   "sheetLabels": ["52", "30", "52", "30"],
-   "planSides": [30, 52, 30, 52],
-   "sheetEdgeLabels": ["30", "52", "30", "52"]
-  },
-  {
-   "n": 11,
-   "poly": [
-    [2.51, 1.83],
-    [2.51, -8.23],
-    [18.36, -8.23],
-    [18.36, 0.3],
-    [16.84, 1.83]
-   ],
-   "area": 158.26,
-   "c": [10.38, -3.23],
-   "facing": ["East", "South"],
-   "front": [8.53, 14.33],
-   "road": "r30",
-   "roadFt": 30,
-   "corner": true,
-   "areaSqft": 1703.5,
-   "areaCent": 3.91,
-   "sheetLabels": ["52", "30", "47", "33"],
-   "planSides": [33, 52, 30, null, 47],
-   "sheetEdgeLabels": ["33", "52", "30", null, "47"]
-  },
-  {
-   "n": 12,
-   "poly": [
-    [-6.63, 1.83],
-    [-6.63, -17.37],
-    [2.51, -17.37],
-    [2.51, 1.83]
-   ],
-   "area": 175.59,
-   "c": [-2.06, -7.77],
-   "facing": ["South"],
-   "front": [9.14],
-   "road": "r23",
-   "roadFt": 24,
-   "corner": false,
-   "areaSqft": 1890,
-   "areaCent": 4.34,
-   "sheetLabels": ["30", "63", "30", "63"],
-   "planSides": [63, 30, 63, 30],
-   "sheetEdgeLabels": ["63", "30", "63", "30"]
-  },
-  {
-   "n": 13,
-   "poly": [
-    [-15.77, 1.83],
-    [-15.77, -17.37],
-    [-6.63, -17.37],
-    [-6.63, 1.83]
-   ],
-   "area": 175.59,
-   "c": [-11.2, -7.77],
-   "facing": ["South"],
-   "front": [9.14],
-   "road": "r23",
-   "roadFt": 24,
-   "corner": false,
-   "areaSqft": 1890,
-   "areaCent": 4.34,
-   "sheetLabels": ["30", "63", "30", "63"],
-   "planSides": [63, 30, 63, 30],
-   "sheetEdgeLabels": ["63", "30", "63", "30"]
-  },
-  {
-   "n": 14,
-   "poly": [
-    [-24.92, 1.83],
-    [-24.92, -17.37],
-    [-15.77, -17.37],
-    [-15.77, 1.83]
-   ],
-   "area": 175.59,
-   "c": [-20.35, -7.77],
-   "facing": ["South"],
-   "front": [9.14],
-   "road": "r23",
-   "roadFt": 24,
-   "corner": false,
-   "areaSqft": 1890,
-   "areaCent": 4.34,
-   "sheetLabels": ["30", "63", "30", "63"],
-   "planSides": [63, 30, 63, 30],
-   "sheetEdgeLabels": ["63", "30", "63", "30"]
-  },
-  {
-   "n": 15,
+   "members": [10, 11, 12, 13, 14, 15],
    "poly": [
     [-37.95, 1.83],
     [-36.88, -24.29],
     [-24.92, -23.77],
-    [-24.92, 1.83]
+    [-24.92, -17.37],
+    [18.36, -17.37],
+    [18.36, 0.3],
+    [16.84, 1.83]
    ],
-   "area": 323.29,
-   "c": [-31.19, -10.92],
-   "facing": ["South"],
-   "front": [13.03],
+   "area": 1153.24,
+   "c": [-10.29, -7.77],
+   "facing": ["South", "East"],
+   "front": [54.79, 17.68],
    "road": "r23",
    "roadFt": 24,
-   "corner": false,
-   "areaSqft": 3168,
-   "areaCent": 7.27,
-   "sheetLabels": ["39.25", "84", "42.75", "85.75"],
-   "planSides": [85.75, 39.25, 84, 42.75],
-   "sheetEdgeLabels": ["85.75", "39.25", "84", "42.75"]
+   "corner": true,
+   "areaSqft": 12102,
+   "areaCent": 27.79,
+   "sheetLabels": ["85.75", "39.25", "21", "142", "58", "180"],
+   "planSides": [85.75, 39.25, 21, 142, 58, null, 180],
+   "sheetEdgeLabels": ["85.75", "39.25", "21", "142", "58", null, "180"],
+   "bulk": {
+    "title": "Bulk Block",
+    "sites": "Sites 10 to 15",
+    "rows": [
+     ["South frontage", "180 ft · 24 ft Road"],
+     ["East frontage", "58 ft · 30 ft Road"],
+     ["West side", "85.75 ft"],
+     ["North side", "39.25 + 142 ft"],
+     ["Entrances", "2 (East & South)"],
+     ["Ideal for", "Gated layout / Apartments / Villas"]
+    ]
+   }
   }
  ],
  "roads": [
@@ -399,10 +309,10 @@
   },
   {
    "k": "residential",
-   "w": 5,
+   "w": 6.5,
    "pts": [
-    [-65, 10.4],
-    [-129, 10.4]
+    [-65, 5.3],
+    [-129, 5.3]
    ]
   },
   {
@@ -589,7 +499,7 @@
   },
   {
    "t": "shed",
-   "c": [-111.6, -1.7],
+   "c": [-111.6, -5.7],
    "s": [4.7, 13.7],
    "h": 3.2,
    "wall": "#f1f2f1",
@@ -597,7 +507,7 @@
   },
   {
    "t": "shed",
-   "c": [-99.4, -2],
+   "c": [-99.4, -6.1],
    "s": [6.3, 14.4],
    "h": 3.2,
    "wall": "#f1f2f1",
@@ -605,7 +515,7 @@
   },
   {
    "t": "house",
-   "c": [-89.4, -2.9],
+   "c": [-89.4, -6.9],
    "s": [12.3, 16.1],
    "h": 3.2,
    "wall": "#e4e0d8",
@@ -613,7 +523,7 @@
   },
   {
    "t": "house",
-   "c": [-76.5, 1.6],
+   "c": [-76.5, -2.4],
    "s": [13, 7],
    "h": 3.2,
    "wall": "#e4e0d8",
@@ -1653,7 +1563,7 @@
   },
   {
    "label": "30 ft Road",
-   "p": [-64.6, 21],
+   "p": [-64.6, -22],
    "wide": true,
    "road": true
   },
@@ -1663,6 +1573,13 @@
    "y": 15,
    "only3d": true,
    "wide": false,
+   "mark": true
+  },
+  {
+   "label": "Entrance Arch",
+   "p": [-63.6, 40.5],
+   "y": 12,
+   "wide": true,
    "mark": true
   },
   {
@@ -1705,13 +1622,13 @@
   },
   {
    "label": "🎈 TNIBF",
-   "p": [-26, 144],
+   "p": [-26, 136],
    "wide": true,
    "mark": true
   },
   {
    "label": "🎈 Tamil Nadu International Balloon Festival 2014 – 2026",
-   "p": [-128, 112],
+   "p": [-135, 150],
    "wide": true,
    "mark": true
   }
@@ -1803,6 +1720,11 @@
    "colors": ["#7b2cbf", "#ffc6ff", "#ffffff"]
   }
  ],
+ "gateArch": {
+  "at": [-63.6, 40.5],
+  "dir": [-0.095, -0.995],
+  "w": 9.1
+ },
  "cameras": {
   "aerial": {
    "label": "Aerial 3D",
@@ -1828,14 +1750,23 @@
    "target": [0, 0, 0.61]
   },
   "available": {
-   "label": "Available plots",
-   "pos": [-17.45, 40, 30.55],
-   "target": [-9.45, 0, -9.45]
+   "label": "Bulk block",
+   "pos": [-18.36, 52, 42.08],
+   "target": [-10.36, 0, -7.92]
   },
   "entrance": {
    "label": "Entrance",
    "pos": [-62.12, 13, 7.57],
    "target": [-20.12, 1, 4.57]
+  },
+  "arch": {
+   "label": "Entrance arch",
+   "pos": [-59, 8, 53.5],
+   "target": [-64, 4.5, 38],
+   "landscape": {
+    "pos": [-52, 13, 74],
+    "target": [-64, 4.5, 38]
+   }
   },
   "north": {
    "label": "From north",

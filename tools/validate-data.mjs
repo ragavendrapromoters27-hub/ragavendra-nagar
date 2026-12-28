@@ -62,7 +62,7 @@ if (project) {
 // summary
 if (layout?.plots) {
   const c = { available: 0, booked: 0, sold: 0 };
-  layout.plots.forEach(p => { const v = String(status?.[p.n] || 'available').trim().toLowerCase(); if (v in c) c[v]++; });
+  layout.plots.forEach(p => { const v = String(status?.[p.n] || 'available').trim().toLowerCase(); if (v in c) c[v] += p.members?.length || 1; });
   console.log(`layout: ${layout.plots.length} plots, ${layout.roads?.length || 0} roads, ${layout.commonUse?.length || 0} common-use sites`);
   console.log(`status: ${c.available} available, ${c.booked} booked, ${c.sold} sold${status ? '' : ' (no plot-status.json: all shown as available)'}`);
   if (nearby) console.log(`surroundings: ${nearby.turbines?.length || 0} wind turbines, ${nearby.roads?.length || 0} road pieces, ${nearby.rail?.length || 0} railway, ${nearby.power?.length || 0} power lines, ${nearby.places?.length || 0} places (OpenStreetMap, ${nearby.fetched || 'date unknown'})`);

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { plot } from '../state.js';
 import { root, label, invalidate, updateShadows } from './renderer.js';
 import { flatPoly, polyWalls } from './util.js';
-import { Y0, numberQuads, numberHeight } from './plots.js';
+import { Y0, numberQuads, numberItem } from './plots.js';
 import { sideText } from '../data/sides.js';
 import { ribbon } from './roads.js';
 
@@ -26,7 +26,7 @@ export function showSelection(n) {
   const o = new THREE.Mesh(ribbon(ring, 0.38, LIFT + 0.02), new THREE.MeshBasicMaterial({ color: 0xff7a00 }));
   o.renderOrder = 3;
   group.add(o);
-  group.add(numberQuads([{ text: n, c: p.c, h: numberHeight(p) }], LIFT + 0.04));
+  group.add(numberQuads([numberItem(p)], LIFT + 0.04));
   // side lengths, just inside each edge (the CAD plan's figure where there is one: src/data/sides.js)
   p.poly.forEach((a, k) => {
     const b = p.poly[(k + 1) % p.poly.length], t = sideText(p, k);

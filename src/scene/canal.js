@@ -78,7 +78,8 @@ export function buildCanalStrip(group) {
   buildCanal(group);
   buildEB(group);
   const L = S.layout, R = rng(83), roads = S.nearby?.roads || [];
-  const free = (x, z, m) => !onCanal(x, z, m * 0.5) && !inPoly(x, z, L.boundary) && !roads.some(r => polyDist(x, z, r.pts, false) < r.w / 2 + 1 + m);
+  const G = L.gateArch;
+  const free = (x, z, m) => !(G && Math.hypot(x - G.at[0], z - G.at[1]) < G.w / 2 + 3 + m) && !onCanal(x, z, m * 0.5) && !inPoly(x, z, L.boundary) && !roads.some(r => polyDist(x, z, r.pts, false) < r.w / 2 + 1 + m);
   // a few weeds in the dry bed
   if (L.canal?.dry) for (const p of openParts(L.canal)) for (let i = 1; i < p.length; i++) {
     const a = p[i - 1], b = p[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]);

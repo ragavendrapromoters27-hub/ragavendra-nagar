@@ -77,7 +77,7 @@ export function buildRoads() {
   // centre lines on internal roads (only roads wide enough for two lanes)
   const white = new THREE.MeshBasicMaterial({ color: 0xf2f2f2, transparent: true, opacity: 0.75 });
   const dl = (L.roads || []).filter(r => r.w >= 7).map(r => dashes(r.pts, Y0 + 0.01)).filter(Boolean);
-  if (dl.length) { const m = new THREE.Mesh(mergeGeometries(dl), white); m.renderOrder = 1; root.add(m); }
+  if (dl.length) { const m = new THREE.Mesh(mergeGeometries(dl), white); m.renderOrder = 1; m.name = 'roadLines'; root.add(m); }
 
   // public road(s) outside the site
   (L.extRoads || []).forEach(r => {

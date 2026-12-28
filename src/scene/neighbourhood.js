@@ -281,7 +281,7 @@ function buildLabels(N, { site, dist }) {
   // the highway: one label, at its closest point to the site
   const hw = (N.roads || []).filter(r => /^(motorway|trunk|primary)$/.test(r.k) && r.name && !r.named);
   if (hw.length) {
-    const name = hw.map(r => r.name).sort((a, b) => b.length - a.length)[0];
+    const name = LM.highwayName || hw.map(r => r.name).sort((a, b) => b.length - a.length)[0];
     const p = nearest(hw.map(r => nearest(r.pts)));
     put(name, 'road main', p, 2, { arrow: LM.highwayArrow !== false });
   }

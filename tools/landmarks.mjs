@@ -19,12 +19,13 @@ export const landmarkModels = [
 // arrow: also gets an arrow with its travel time at the screen edge while it is off screen
 export const landmarkNames = [
   { label: '💧 Overhead Water Tank', p: [-21.3, -21.1], y: 15, only3d: true },
+  { label: 'Entrance Arch', p: [-63.6, 40.5], y: 12 },
   { label: '🏫 SV Matric School', p: [-243, -22] },
   { label: '🏛️ Hare Krishna Event Hall', p: [168, 42] },
   { label: '🏫 Siwalik School', p: [278, 116] },
   { label: '🏛️ IMA Hall', p: [490, 108] },
   { label: '🍬 Arulmigu Mariamman Sweets', p: [-321, -207] },
   { label: '🚌 Sakthi Mill Bus Stop', p: [151, 177], arrow: true, phoneName: '🚌 Bus Stop' },
-  { label: '🎈 TNIBF', p: [-26, 144] },
-  { label: '🎈 Tamil Nadu International Balloon Festival 2014 – 2026', p: [-128, 112] },
+  { label: '🎈 TNIBF', p: [-26, 136] },
+  { label: '🎈 Tamil Nadu International Balloon Festival 2014 – 2026', p: [-135, 150] },
 ].map(l => ({ ...l, wide: !l.only3d, mark: true }));   // only3d: seen close in, 3D view only

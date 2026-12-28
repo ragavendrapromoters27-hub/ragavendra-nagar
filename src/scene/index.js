@@ -7,6 +7,7 @@ import { buildCommonUse, pickables } from './commonUse.js';
 import { buildSurroundings, surroundGroup } from './surroundings.js';
 import { buildBuildings } from './buildings.js';
 import { buildLandmarks } from './landmarks.js';
+import { buildGateArch } from './gateArch.js';
 import { buildCanalStrip } from './canal.js';
 import { buildNeighbourhood } from './neighbourhood.js';
 import { buildDirections } from './directions.js';
@@ -34,6 +35,7 @@ export function buildScene(el) {
   buildSurroundings(site);
   buildBuildings(surroundGroup);
   buildLandmarks(surroundGroup);
+  buildGateArch(surroundGroup);
   buildCanalStrip(surroundGroup);
   buildNeighbourhood(site);
   flushTrees();

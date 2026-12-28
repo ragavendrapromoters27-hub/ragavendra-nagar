@@ -40,6 +40,7 @@ const txt = v => String(+v.toFixed(2)), dist = (a, b) => Math.hypot(a[0] - b[0],
 const area = P => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
 const centroid = P => { let a = 0, x = 0, y = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length], c = p[0] * q[1] - q[0] * p[1]; a += c; x += (p[0] + q[0]) * c; y += (p[1] + q[1]) * c; }); return [x / (3 * a), y / (3 * a)]; };
 
+const P0 = (x, y) => m([x, y]);
 const status = {}, plots = rows.map(([n, dims, sqft, cent, facing, corner, road, st]) => {
   n = +n;
   dims = FIX[n]?.dims || dims; facing = FIX[n]?.facing || facing;
@@ -60,6 +61,29 @@ const status = {}, plots = rows.map(([n, dims, sqft, cent, facing, corner, road,
   };
 }).sort((a, b) => a.n - b.n);
 if (plots.length !== 15) throw new Error('expected 15 plots, got ' + plots.length);
+
+// Plots 10 to 15 are sold as one bulk block (client's poster, December 2026): one plot, numbered 10, with its sites in `members`.
+// Its sides are the outer sides of the six plots on the sheet: west 85.75 (15), north 39.25 (15), the step 84 - 63 = 21,
+// north 30 + 30 + 30 + 52 = 142 (14, 13, 12, 10), east 58 (30 of 10 + 28 of 11 up to the 5 x 5 ft corner cut),
+// south 42.75 + 30 + 30 + 30 + 47 = 179.75, given as 180 on the poster.
+{
+  const D = [[1.5, 23], [5, 108.68], [44.25, 107], [44.25, 86], [186.25, 86], [186.25, 28], [181.25, 23]];
+  const parts = plots.filter(p => p.n >= 10), sum = parts.reduce((s, p) => s + p.areaSqft, 0), a = r2(area(D) * F * F);
+  if (Math.abs(sum - 12102) > 1) throw new Error('bulk block: the sheet areas add up to ' + sum);
+  if (Math.abs(a - parts.reduce((s, p) => s + p.area, 0)) > 0.1) throw new Error('bulk block: the outline does not match its plots');
+  const labels = ['85.75', '39.25', '21', '142', '58', null, '180'];
+  plots.splice(plots.findIndex(p => p.n === 10), 6, {
+    n: 10, members: parts.map(p => p.n), poly: D.map(m), area: a, c: P0(44.25 + 48, 54.5),
+    facing: ['South', 'East'], front: [r2(179.75 * F), r2(58 * F)], road: 'r23', roadFt: 24, corner: true,
+    areaSqft: 12102, areaCent: 27.79, sheetLabels: labels.filter(Boolean), planSides: labels.map(v => (v ? +v : null)), sheetEdgeLabels: labels,
+    bulk: {
+      title: 'Bulk Block', sites: 'Sites 10 to 15',
+      rows: [['South frontage', '180 ft · 24 ft Road'], ['East frontage', '58 ft · 30 ft Road'],
+        ['West side', '85.75 ft'], ['North side', '39.25 + 142 ft'],
+        ['Entrances', '2 (East & South)'], ['Ideal for', 'Gated layout / Apartments / Villas']],
+    },
+  });
+}
 
 const P = (x, y) => m([x, y]);
 const cam = (label, target, off, ty = 0) => { const t = m(target); return { label, pos: [r2(t[0] + off[0]), off[1], r2(t[1] + off[2])], target: [t[0], ty, t[1]] }; };
@@ -84,7 +108,7 @@ const layout = {
     { k: 'residential', w: 6.5, pts: [px(500, 520), px(498, 375), px(496, 245)] },
     // roads A, B (west, to the playground) and C (east, to NH 83) from the client's PDF
     { k: 'residential', w: 5.5, pts: [px(500, 520), [-129, -35]] },
-    { k: 'residential', w: 5, pts: [[-65, 10.4], [-129, 10.4]] },
+    { k: 'residential', w: 6.5, pts: [[-65, 5.3], [-129, 5.3]] },   // B: straight across from the entrance road
     { k: 'residential', w: 5, pts: [px(1170, 100), [176, -180.6], [294, -181]] },
     { k: 'residential', w: 8, pts: [[22.92, -17.4], [22.92, -88], px(758, 100)] },
     { k: 'residential', w: 5.5, pts: [px(498, 375), px(763, 368)] },
@@ -107,8 +131,10 @@ const layout = {
     // read off the promoter's marked drone photo (tools/buildings.mjs; indicative). wide: also shown in the wide views
     { label: 'Turf', p: px(890, 478), wide: true }, { label: 'Park', p: px(425, 250), wide: true },
     { label: 'Subhash College Playground', p: px(215, 540), wide: true },
-    { label: '30 ft Road', p: [-64.6, 21], wide: true, road: true }, ...landmarkNames],
+    { label: '30 ft Road', p: [-64.6, -22], wide: true, road: true }, ...landmarkNames],
   landmarkModels,
+  // the welcome arch over the 30 ft road, on the bypass side of the canal bridge; dir: the way in (client, December 2026)
+  gateArch: { at: [-63.6, 40.5], dir: [-0.095, -0.995], w: 9.1 },
   cameras: {
     // opening view: the site low and left of centre, with the convention centre and the highway in view (layout metres)
     aerial: { label: 'Aerial 3D', pos: [-40.8, 166.9, 102.2], target: [53.8, 0, -52.1],
@@ -116,8 +142,10 @@ const layout = {
     directions: { label: 'Directions', pos: [-60, 150, 45], target: [65, 0, 45],   // phones: looking east along the bypass
       landscape: { pos: [45, 165, 255], target: [62, 0, 35] } },
     top: cam('Top plan', [126, 27], [0, 114, 0.1]),
-    available: cam('Available plots', [95, 60], [-8, 40, 40]),
+    available: cam('Bulk block', [92, 55], [-8, 52, 50]),
     entrance: cam('Entrance', [60, 14], [-42, 13, 3], 1),
+    arch: { label: 'Entrance arch', pos: [-59, 8, 53.5], target: [-64, 4.5, 38],   // phones stand back by themselves
+      landscape: { pos: [-52, 13, 74], target: [-64, 4.5, 38] } },   // from the bypass, at the canal bridge
     north: cam('From north', [126, 29], [0, 76, -62]),
     side: cam('From east', [126, 29], [82, 42, 0]),
     wide: cam('Neighbourhood', [126, 29], [-190, 210, 300]),

@@ -17,6 +17,7 @@ export function sideText(p, k) {
   if (p.sheetEdgeLabels?.[k]) return p.sheetEdgeLabels[k];        // as typed in the client's sheet
   if (!p.planSides) return fmt1(ft(m));
   const v = p.planSides[k];
+  if (v == null && p.bulk) return null;   // the corner cut
   return fmtFt(v != null ? v : Math.round(ft(m) * 2) / 2);
 }
 

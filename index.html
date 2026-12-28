@@ -78,7 +78,7 @@
 <div id="tr" role="toolbar" aria-label="View and plot colours">
  <div class="tseg" id="views" role="radiogroup" aria-label="View">
   <button type="button" data-view="3d" role="radio" aria-checked="true" class="on">3D View</button>
-  <button type="button" data-view="map" role="radio" aria-checked="false">Map View</button>
+  <button type="button" data-view="map" role="radio" aria-checked="false">Satellite View</button>
  </div>
  <div class="tseg" id="modes" role="radiogroup" aria-label="Colour plots by">
   <button type="button" data-m="status" role="radio" hidden>Status</button>
@@ -131,6 +131,8 @@
  <a class="act" id="igBtn" href="#" target="_blank" rel="noopener" aria-label="Instagram" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f9a825"/><stop offset=".45" stop-color="#e1306c"/><stop offset="1" stop-color="#7b3fe4"/></linearGradient></defs><g fill="none" stroke="url(#igGrad)" stroke-width="2.7"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/></g><circle cx="17.4" cy="6.6" r="1.35" fill="url(#igGrad)"/></svg><span>Instagram</span></a>
  <button class="act" id="hlBtn" type="button" aria-label="Highlights" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span>Highlights</span></button>
  <button class="act" id="locBtn" type="button" aria-label="Locality" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span>Locality</span></button>
+ <a class="act" id="drBtn" href="#" target="_blank" rel="noopener" aria-label="Drone Video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 5.5h7M15 5.5h7M5.5 5.5v3.2M18.5 5.5v3.2M5.5 8.7l3.6 2.6M18.5 8.7l-3.6 2.6M7 15.5l-1.5 4M17 15.5l1.5 4"/></g><rect x="7.2" y="9.4" width="9.6" height="7.4" rx="2.2" fill="currentColor"/><path d="M10.8 11.2v3.8l3.2-1.9z" fill="#fff"/></svg><span>Drone Video</span></a>
+ <button class="act" id="invBtn" type="button" aria-label="Value for Investment" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="2.5" y="15" width="4" height="6.5" rx=".8"/><rect x="8.2" y="12" width="4" height="9.5" rx=".8"/><rect x="13.9" y="13.4" width="4" height="8.1" rx=".8"/><rect x="19.2" y="9.5" width="3" height="12" rx=".8"/></g><path d="M2.5 11 8.8 5.8l4 3.4L20 3.2M15.6 2.6h5v5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="invLbl">Investment</span></button>
  <button class="act" id="offerBtn" type="button" aria-label="Offers"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.2C7 8 9.5 8 12 8zM12 8c1.5-3 5-3.5 5-1.2C17 8 14.5 8 12 8z"/></svg><span id="offerLbl">Offers</span></button>
  <button class="act" id="detBtn" type="button" aria-controls="sheet">Site Details</button>
 </nav>
@@ -160,6 +162,13 @@
  <div class="body">
   <div class="hd"><h2 id="hlTitle">Highlights</h2><button class="x" id="hlX" type="button" aria-label="Close">×</button></div>
   <ul class="hlgrid" id="hlList"></ul>
+ </div>
+</section>
+
+<section id="inv" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="invTitle">
+ <div class="body">
+  <div class="hd"><h2 id="invTitle">Value for Investment</h2><button class="x" id="invX" type="button" aria-label="Close">×</button></div>
+  <div id="invBody"></div>
  </div>
 </section>
 

@@ -2,7 +2,7 @@
 import { S, $, on, esc } from '../state.js';
 import { go } from '../scene/cameras.js';
 
-const ORDER = ['aerial', 'directions', 'top', 'available', 'entrance', 'common', 'north', 'side', 'wide'];
+const ORDER = ['aerial', 'directions', 'top', 'available', 'entrance', 'arch', 'common', 'north', 'side', 'wide'];
 
 export function initChips() {
   const cams = S.layout.cameras || {};

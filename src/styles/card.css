@@ -1,7 +1,7 @@
 /* Plot card and lead form (bottom sheets on phones, right-hand panels on desktop). */
 #card { height: auto; max-height: 72svh; z-index: 15; transform: translateY(110%); }
 #card.open { transform: translateY(0); }
-#card .body, #lead .body, #hl .body, #loc .body { padding: 0 16px calc(16px + var(--sab)); overflow: auto; }
+#card .body, #lead .body, #hl .body, #inv .body, #loc .body { padding: 0 16px calc(16px + var(--sab)); overflow: auto; }
 .hd { display: flex; align-items: flex-start; gap: 10px; }
 #card h2, #lead h2 { margin: 0; font-size: 22px; flex: 1; }
 #lead h2 { font-size: 19px; margin-top: 14px; }
@@ -10,24 +10,43 @@
 .x:hover { background: #fdecec; border-color: #f2b8b8; }
 #card table { width: 100%; font-size: 14.5px; border-collapse: collapse; }
 #card td { padding: 8px 0; border-bottom: 1px dashed var(--line); vertical-align: top; }
+#card .tight td { padding: 5px 0; font-size: 14px; }
+#card .tight td:first-child { white-space: nowrap; }
 #card td:last-child { text-align: right; font-weight: 600; padding-left: 10px; }
 .wa { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; background: #25d366; color: #fff; border: 0; cursor: pointer; text-decoration: none; font-weight: 700; font-size: 16px; padding: 13px 12px; border-radius: 12px; box-shadow: 0 4px 14px rgba(37, 211, 102, .35); }
 .wa:active { transform: scale(.98); }
 .wa svg { width: 24px; height: 24px; flex: none; }
 #card .note { text-align: center; }
 .stp { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12.5px; color: #1d2430; }
-.stp.sold { background: #d32f2f; color: #fff; font-weight: 600; }
+#card td.soldout { padding: 14px 0 18px; border: 0; text-align: center; font-size: 34px; font-weight: 900; letter-spacing: .04em; color: #d32f2f; }
 .shr { display: block; width: 100%; margin-top: 8px; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 11px; font-weight: 600; font-size: 14.5px; color: var(--acc); cursor: pointer; }
 
 /* Highlights (the star button): features with icons, two to a row */
-#hl { height: auto; max-height: 86svh; z-index: 17; transform: translateY(110%); }
-#hl.open { transform: translateY(0); }
-#hl h2 { margin: 14px 0 0; font-size: 20px; flex: 1; }
+#hl, #inv { height: auto; max-height: 86svh; z-index: 17; transform: translateY(110%); }
+#hl.open, #inv.open { transform: translateY(0); }
+#hl h2, #inv h2 { margin: 14px 0 0; font-size: 20px; flex: 1; }
 .hlgrid { list-style: none; margin: 14px 0 4px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hlgrid li { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; text-align: center; }
 .hlgrid .ic { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--acc2); color: #1d2430; }
 .hlgrid svg { width: 32px; height: 32px; }
 .hlgrid b { font-size: 13.5px; line-height: 1.25; color: #1d2430; }
+
+/* Value for Investment (the rising-chart button): from -> to, one row each */
+/* clear of the view buttons and the colour key above; the heading and its close button stay put while the list scrolls */
+#inv { max-height: calc(100svh - 156px); display: flex; flex-direction: column; }
+#inv .body { flex: 1; min-height: 0; overscroll-behavior: contain; }
+#inv .hd { position: sticky; top: 0; z-index: 1; background: #fff; padding: 12px 0 6px; }
+#inv h2 { margin: 0; font-size: 18px; }
+.invintro { margin: 4px 0 0; font-size: 13.5px; font-weight: 600; color: var(--mut); }
+.invlist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 7px; }
+.invlist li { display: flex; align-items: center; gap: 11px; padding: 7px 11px; border: 1px solid var(--line); border-left: 4px solid #15803d; border-radius: 14px; background: #fff; }
+.invlist .ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #e5f5ea; color: #15803d; }
+.invlist .ic svg { width: 24px; height: 24px; }
+.invlist div { flex: 1; min-width: 0; line-height: 1.35; }
+.invlist div span { display: block; font-size: 13px; color: var(--mut); }
+.invlist b { display: block; font-size: 14.5px; color: #1d2430; }
+.invlist b i { font-style: normal; color: #15803d; }
+.invlist em { display: inline-block; margin-top: 4px; padding: 2px 9px; border-radius: 999px; background: #15803d; color: #fff; font-size: 11.5px; font-weight: 700; font-style: normal; }
 
 /* Locality (the location-pin button): one tinted card per topic, place names as tags */
 #loc { height: auto; max-height: min(62svh, 520px); z-index: 17; transform: translateY(110%); display: flex; flex-direction: column; }
@@ -55,7 +74,7 @@
 /* phones: a closed popup is hidden as well as moved below the screen, so it cannot show if the page gets shifted
    (a phone keyboard can scroll it) */
 @media (max-width: 899.98px) {
-  #card:not(.open), #lead:not(.open), #loc:not(.open), #hl:not(.open) { visibility: hidden; transition: transform .32s cubic-bezier(.2, .8, .2, 1), visibility 0s .32s; }
+  #card:not(.open), #lead:not(.open), #loc:not(.open), #hl:not(.open), #inv:not(.open) { visibility: hidden; transition: transform .32s cubic-bezier(.2, .8, .2, 1), visibility 0s .32s; }
 }
 body.lead-open::after { content: ""; position: fixed; inset: 0; background: rgba(15, 20, 30, .35); z-index: 16; }
 .fld { display: block; margin: 10px 0 2px; border: 0; padding: 0; }
@@ -88,14 +107,16 @@ body.lead-open::after { content: ""; position: fixed; inset: 0; background: rgba
 @media (min-width: 900px) {
   #loc { left: auto; right: 12px; bottom: 84px; width: 360px; border-radius: 16px; border: 1px solid var(--line); transform: translateX(400px); opacity: 0; max-height: min(calc(100vh - 200px), 560px); }
   #loc.open { transform: none; opacity: 1; }
-  #hl { left: auto; right: 12px; bottom: 84px; width: 330px; border-radius: 16px; border: 1px solid var(--line); transform: translateX(370px); opacity: 0; max-height: calc(100vh - 110px); }
-  #hl.open { transform: none; opacity: 1; }
+  #hl, #inv { left: auto; right: 12px; bottom: 84px; width: 330px; border-radius: 16px; border: 1px solid var(--line); transform: translateX(370px); opacity: 0; max-height: calc(100vh - 110px); }
+  #hl.open, #inv.open { transform: none; opacity: 1; }
+  #inv { width: 400px; max-height: calc(100vh - 200px); }
   #card, #lead { left: auto; right: 12px; bottom: 84px; width: 330px; border-radius: 16px; border: 1px solid var(--line); transform: translateX(370px); opacity: 0; max-height: calc(100vh - 110px); }
   #card.open, #lead.open { transform: none; opacity: 1; }
+  #card { max-height: calc(100vh - 184px); }   /* clear of the colour key above */
   /* closed, these panels wait faded out just below their place, hidden, instead of off the right edge: something
      sticking out there widens the whole page on touch screens (a tablet held sideways) */
-  #loc, #hl, #card, #lead { transform: translateY(16px); visibility: hidden; transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s, visibility 0s .3s; }
-  #loc.open, #hl.open, #card.open, #lead.open { visibility: visible; transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s, visibility 0s; }
+  #loc, #hl, #inv, #card, #lead { transform: translateY(16px); visibility: hidden; transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s, visibility 0s .3s; }
+  #loc.open, #hl.open, #inv.open, #card.open, #lead.open { visibility: visible; transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s, visibility 0s; }
   #card .grab::before { display: none; }
   #card .grab { padding: 6px; }
   #lead { bottom: 84px; z-index: 17; }

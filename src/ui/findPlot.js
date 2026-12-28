@@ -3,7 +3,7 @@ import { S, $ } from '../state.js';
 import { closePops } from './topbar.js';
 
 export function initFind(select) {
-  const nums = S.layout.plots.map(p => p.n), lo = Math.min(...nums), hi = Math.max(...nums);
+  const nums = [...S.plotsByN.keys()], lo = Math.min(...nums), hi = Math.max(...nums);
   const q = $('q'), msg = $('findMsg');
   q.min = lo; q.max = hi;
   $('findBox').noValidate = true;   // the app's own message, not the browser's

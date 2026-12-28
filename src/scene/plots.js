@@ -84,13 +84,14 @@ export function buildPlots() {
   return topMesh;
 }
 
-/* ---- plot numbers: one mesh of digit quads from a 10-glyph atlas, lying flat on each plot, upright to the north ---- */
-const GW = 96, GH = 128;
+/* ---- plot numbers: one mesh of digit quads from a 10-glyph atlas, lying flat on each plot, upright to the north.
+   A bulk block (layout.json plots[].bulk) has its name in the lower part of the atlas instead of a number. ---- */
+const GW = 96, GH = 128, BH = 300, AH = GH + BH;
 let atlas = null;
 function digitAtlas() {
   if (atlas) return atlas;
-  atlas = canvasTex(GW * 10, GH, (x) => {
-    x.clearRect(0, 0, GW * 10, GH);
+  atlas = canvasTex(GW * 10, AH, (x) => {
+    x.clearRect(0, 0, GW * 10, AH);
     x.font = 'bold 112px "Segoe UI", Arial, Helvetica, sans-serif';
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.lineJoin = 'round';
@@ -99,6 +100,11 @@ function digitAtlas() {
       x.lineWidth = 16; x.strokeStyle = 'rgba(255,255,255,0.95)'; x.strokeText(String(d), cx, cy);
       x.fillStyle = '#1d2430'; x.fillText(String(d), cx, cy);
     }
+    const p = S.layout.plots.find(q => q.bulk);
+    if (p) [[p.bulk.title.toUpperCase(), 118, 62], [p.bulk.sites, 70, 164], [`${p.areaCent} cents`, 78, 246]].forEach(([t, px, y]) => {
+      x.font = `bold ${px}px "Segoe UI", Arial, Helvetica, sans-serif`;
+      x.lineWidth = 14; x.strokeText(t, GW * 5, GH + y, GW * 10 - 20); x.fillText(t, GW * 5, GH + y, GW * 10 - 20);
+    });
   });
   atlas.wrapS = atlas.wrapT = THREE.ClampToEdgeWrapping;
   atlas.generateMipmaps = true;
@@ -124,8 +130,16 @@ function flippable(mat) {
 }
 
 export function numberQuads(list, y, sizeOf) {
-  const pos = [], uv = [], idx = [], cen = [];
-  list.forEach(({ text, c, h }) => {
+  const pos = [], uv = [], idx = [], cen = [], side = [];   // side: scale when turned sideways on the map (map/model.js)
+  list.forEach(({ text, c, h, w, sideways = 1 }) => {
+    if (w) {   // the name of a bulk block, w metres wide
+      const k = pos.length / 3, a = w / 2, b = (w * BH) / (GW * 10) / 2, v = BH / AH;
+      pos.push(c[0] - a, y, c[1] + b, c[0] + a, y, c[1] + b, c[0] + a, y, c[1] - b, c[0] - a, y, c[1] - b);
+      uv.push(0, 0, 1, 0, 1, v, 0, v);
+      for (let i = 0; i < 4; i++) { cen.push(c[0], c[1]); side.push(sideways); }
+      idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+      return;
+    }
     const s = String(text), cw = h * (GW / GH) * 0.62, total = cw * s.length;
     let x = c[0] - total / 2;
     for (const ch of s) {
@@ -135,7 +149,8 @@ export function numberQuads(list, y, sizeOf) {
       // north (-z) is "up" for the text
       pos.push(gx, y, c[1] + h / 2, gx + gw, y, c[1] + h / 2, gx + gw, y, c[1] - h / 2, gx, y, c[1] - h / 2);
       const u0 = d / 10, u1 = (d + 1) / 10;
-      uv.push(u0, 0, u1, 0, u1, 1, u0, 1);
+      uv.push(u0, BH / AH, u1, BH / AH, u1, 1, u0, 1);
+      side.push(1, 1, 1, 1);
       cen.push(c[0], c[1], c[0], c[1], c[0], c[1], c[0], c[1]);
       idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
       x += cw;
@@ -145,6 +160,7 @@ export function numberQuads(list, y, sizeOf) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute('aCenter', new THREE.Float32BufferAttribute(cen, 2));
+  g.setAttribute('aSide', new THREE.Float32BufferAttribute(side, 1));
   g.setIndex(idx);
   g.computeVertexNormals();
   const m = new THREE.Mesh(g, flippable(new THREE.MeshBasicMaterial({ map: digitAtlas(), transparent: true, alphaTest: 0.25, depthWrite: false, side: THREE.DoubleSide })));
@@ -155,8 +171,15 @@ export function numberQuads(list, y, sizeOf) {
 
 export const numberHeight = p => { const b = bbox(p.poly); return Math.max(1.4, Math.min(3.2, Math.min(b.w, b.d) * 0.3)); };
 
+/** what numberQuads draws on plot p: its number, or the name of a bulk block (smaller where it has to run along the short side) */
+export function numberItem(p) {
+  if (!p.bulk) return { text: p.n, c: p.c, h: numberHeight(p) };
+  const zs = p.poly.map(q => q[1]).sort((a, b) => a - b), w = Math.min(30, bbox(p.poly).w * 0.55), short = zs[zs.length - 1] - zs[2];
+  return { c: p.c, w, sideways: Math.min(1, (short * 0.86) / w) };
+}
+
 function buildNumbers(plots) {
-  const m = numberQuads(plots.map(p => ({ text: p.n, c: p.c, h: numberHeight(p) })), Y1 + 0.03);
+  const m = numberQuads(plots.map(numberItem), Y1 + 0.03);
   m.name = 'plotNumbers';
   return m;
 }

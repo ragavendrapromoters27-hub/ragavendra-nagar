@@ -2,13 +2,14 @@
 // site) packed as a GLB data URL for Google 3D Maps. Anchored at the layout centre: Google only starts
 // loading a model once its anchor is on screen, and the centre is in every opening view (the entrance is not, on phones).
 import * as THREE from 'three';
-import { S, plot } from '../state.js';
+import { S, plot, statusOf } from '../state.js';
 import { root, scene } from '../scene/renderer.js';
 import { surroundGroup } from '../scene/surroundings.js';
 import { inPoly } from '../scene/util.js';
+import { gateArch } from '../scene/gateArch.js';
 import { balloon } from '../scene/landmarks.js';
 import { plotColor } from '../data/status.js';
-import { ft, fmt1 } from '../data/units.js';
+import { sideText } from '../data/sides.js';
 import { canvasTex } from '../scene/textures.js';
 import { writeGLB, glbDataURL } from './glb.js';
 import { centre } from './shared.js';
@@ -55,10 +56,10 @@ const modelKey = () => atSeaLevel() + '|' + S.mode + '|' + JSON.stringify(S.stat
    is facing, and redrawn when the map is turned past the next quarter (map3d.js). */
 const isNumbers = o => !!o.geometry?.attributes?.aCenter;   // digit quads (scene/plots.js numberQuads)
 function turned(o, turn) {
-  const g = o.geometry.clone(), P = g.attributes.position, C = o.geometry.attributes.aCenter;
+  const g = o.geometry.clone(), P = g.attributes.position, C = o.geometry.attributes.aCenter, K = o.geometry.attributes.aSide;
   const a = (turn * Math.PI) / 2, co = Math.round(Math.cos(a)), si = Math.round(Math.sin(a));
   for (let i = 0; i < P.count; i++) {
-    const cx = C.getX(i), cz = C.getY(i), dx = P.getX(i) - cx, dz = P.getZ(i) - cz;
+    const k = turn % 2 && K ? K.getX(i) : 1, cx = C.getX(i), cz = C.getY(i), dx = (P.getX(i) - cx) * k, dz = (P.getZ(i) - cz) * k;
     P.setX(i, cx + dx * co - dz * si); P.setZ(i, cz + dx * si + dz * co);   // a quarter turn clockwise seen from above, per step
   }
   const m = new THREE.Mesh(g, o.material);
@@ -77,6 +78,77 @@ export function numbersURL(turn = 0) {
   numCache.set(key, url);
   return url;
 }
+
+/** sold plots are see-through on the map: the photo or road map under them shows, with a light tint of their colour */
+export const soldOpacity = () => S.project.colors?.soldOpacityMap ?? 1;
+const seeThrough = p => soldOpacity() < 1 && statusOf(p.n) === 'sold';
+
+/** The plot faces as the map draws them: sold ones apart, in a see-through material. Google's lighting turns gold
+    into orange, so a bulk block for sale gets project.json colors.bulkMap instead. */
+function mapPlots(o) {
+  const C = S.project.colors || {}, g = o.geometry.clone(), col = g.attributes.color, idx = o.geometry.index.array, c = new THREE.Color(C.bulkMap || '#ffffff');
+  const clear = [];   // per corner; the corners follow each other plot by plot (scene/plots.js)
+  S.layout.plots.forEach(p => { const gold = C.bulkMap && S.mode === 'status' && p.bulk && plotColor(p) === C.bulk; for (const _ of p.poly) { if (gold) col.setXYZ(clear.length, c.r, c.g, c.b); clear.push(seeThrough(p)); } });
+  const tint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, transparent: true, opacity: soldOpacity() });
+  return [[o.material, false], [tint, true]].map(([mat, want]) => {
+    const h = g.clone(), I = [];
+    for (let t = 0; t < idx.length; t += 3) if (clear[idx[t]] === want) I.push(idx[t], idx[t + 1], idx[t + 2]);
+    h.setIndex(I);
+    const m = new THREE.Mesh(h, mat);
+    m.matrixWorld.copy(o.matrixWorld);
+    return I.length ? m : null;
+  }).filter(Boolean);
+}
+
+/** The site slab lies under the plots too: cut out under the see-through ones. Cut into strips between all corner
+    depths (z); in a strip no side starts or ends, so what is left of it is a row of trapezoids. */
+function mapSlab(o) {
+  const holes = S.layout.plots.filter(seeThrough).map(p => p.poly);
+  const black = S.project.colors?.roadMap;   // plain colour: Google's lighting turns the asphalt picture light grey
+  const mat = black ? new THREE.MeshStandardMaterial({ color: black, roughness: 1 }) : o.material;
+  if (!holes.length) { const m = new THREE.Mesh(o.geometry, mat); m.matrixWorld.copy(o.matrixWorld); return m; }
+  const polys = [S.layout.boundary, ...holes], y = o.geometry.attributes.position.getY(0), pos = [], uv = [], idx = [];
+  const zs = [...new Set(polys.flat().map(q => q[1]))].sort((a, b) => a - b);
+  for (let i = 1; i < zs.length; i++) {
+    const z0 = zs[i - 1], z1 = zs[i], zm = (z0 + z1) / 2;
+    if (z1 - z0 < 0.005) continue;
+    const cuts = [];
+    polys.forEach(P => P.forEach((a, k) => {
+      const b = P[(k + 1) % P.length];
+      if ((a[1] > zm) === (b[1] > zm)) return;
+      const at = z => a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]);
+      cuts.push([at(zm), at(z0), at(z1)]);
+    }));
+    cuts.sort((a, b) => a[0] - b[0]);
+    for (let k = 1; k < cuts.length; k++) {
+      const [l, l0, l1] = cuts[k - 1], [r, r0, r1] = cuts[k], xm = (l + r) / 2;
+      if (r - l < 0.02 || !inPoly(xm, zm, polys[0]) || holes.some(h => inPoly(xm, zm, h))) continue;
+      const q = pos.length / 3;
+      [[l0, z0], [r0, z0], [r1, z1], [l1, z1]].forEach(([x, z]) => { pos.push(x, y, z); uv.push(x / 6, -z / 6); });
+      idx.push(q, q + 2, q + 1, q, q + 3, q + 2);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat);
+  m.matrixWorld.copy(o.matrixWorld);
+  return m;
+}
+/** The white centre lines are 15 cm wide, less than a pixel from where the map looks: drawn wider, a little higher */
+function mapLines(o) {
+  const g = o.geometry.clone(), P = g.attributes.position, K = 1.4;   // each end of a dash is a pair of corners (scene/roads.js ribbon)
+  for (let i = 0; i + 1 < P.count; i += 2) {
+    const dx = (P.getX(i + 1) - P.getX(i)) / 2, dz = (P.getZ(i + 1) - P.getZ(i)) / 2, y = P.getY(i) + 0.1;
+    P.setXYZ(i, P.getX(i) - dx * K, y, P.getZ(i) - dz * K); P.setXYZ(i + 1, P.getX(i + 1) + dx * K, y, P.getZ(i + 1) + dz * K);
+  }
+  const m = new THREE.Mesh(g, o.material);
+  m.matrixWorld.copy(o.matrixWorld);
+  return m;
+}
+const forMap = o => (o.name === 'roadLines' ? [mapLines(o)] : o.name === 'plots' ? mapPlots(o) : o.name === 'roads' ? [mapSlab(o)] : [o]);
 
 export function modelURL() {
   const key = modelKey();
@@ -99,7 +171,7 @@ export function modelURL() {
       }
       ms.length && parts.push({ mesh: o, matrices: ms, colors: cs });
     } else if (o.geometry.attributes.position.count) {
-      parts.push({ mesh: o, matrices: [raised(o)] });
+      forMap(o).forEach(mesh => parts.push({ mesh, matrices: [raised(o)] }));
     }
   });
   parts.push(edgeBoxes(S.layout.plots.map(q => q.poly), 0.42, 0xffffff, 0.14));
@@ -123,6 +195,9 @@ export function selectionURL(n, turn = 0) {
   parts.push(edgeBoxes([P.poly], 0.8, 0xff7a00, 0.3));
   const sl = sideLengthQuads(P, turn);
   parts.push({ mesh: sl.mesh, matrices: sl.matrices.map(m => TEXT_LIFT.clone().multiply(m)) });
+  // the whole slab stands a little higher than in the 3D view, so the plot's own number (lifted, see TEXT_LIFT) is under it
+  const up = new THREE.Matrix4().makeTranslation(0, 0.35, 0);
+  parts.forEach(q => { q.matrices = q.matrices.map(m => up.clone().multiply(m)); });
   const url = glbDataURL(writeGLB(parts, selectionOrigin(n), lift));
   selCache.set(k, url);
   return url;
@@ -139,15 +214,27 @@ export function balloonURL(b) {
   return balloonCache.get(b);
 }
 
+/** the welcome arch at the canal bridge, standing on its own anchor */
+let archURL = null;
+export function gateArchURL() {
+  if (!archURL) {
+    const g = gateArch(), parts = [];
+    g.updateMatrixWorld(true);
+    g.traverse(o => o.isMesh && parts.push({ mesh: o, matrices: [o.matrixWorld] }));
+    archURL = glbDataURL(writeGLB(parts, [0, 0, 0]));
+  }
+  return archURL;
+}
+
 function sideLengthQuads(p, turn = 0) {
   // "up" on the screen, in layout x / z: north, turned clockwise by the quarter turns
   const a = (turn * Math.PI) / 2, Ux = Math.round(Math.sin(a)), Uz = -Math.round(Math.cos(a));
   const E = [];
-  p.poly.forEach((a, k) => { const b = p.poly[(k + 1) % p.poly.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); L >= 3 && E.push({ a, b, L }); });
+  p.poly.forEach((a, k) => { const b = p.poly[(k + 1) % p.poly.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); L >= 3 && E.push({ a, b, L, t: sideText(p, k) }); });
   const RW = 280, RH = 72;
   const tex = canvasTex(RW, RH * E.length, x => {
     x.font = 'bold 58px "Segoe UI", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
-    E.forEach((e, i) => { const t = `${fmt1(ft(e.L))} ft`, cy = i * RH + RH / 2 + 3; x.lineWidth = 10; x.strokeStyle = '#fff'; x.strokeText(t, RW / 2, cy); x.fillStyle = '#7a2e00'; x.fillText(t, RW / 2, cy); });
+    E.forEach((e, i) => { const t = `${e.t} ft`, cy = i * RH + RH / 2 + 3; x.lineWidth = 10; x.strokeStyle = '#fff'; x.strokeText(t, RW / 2, cy); x.fillStyle = '#7a2e00'; x.fillText(t, RW / 2, cy); });
   });
   tex.userData.rawForMap = true;
   const pos = [], uv = [], idx = [], y = 0.82, [cx, cz] = p.c;
@@ -156,7 +243,7 @@ function sideLengthQuads(p, turn = 0) {
     let rx = (b[0] - a[0]) / L, rz = (b[1] - a[1]) / L;
     const d = rz * Ux - rx * Uz;   // its "up" (rz, -rx) against the screen's up
     if (d < -1e-3 || (Math.abs(d) <= 1e-3 && rx * Ux + rz * Uz < 0)) { rx = -rx; rz = -rz; }
-    const ux = rz, uz = -rx, hw = Math.min(3.6, L * 0.42), hh = (hw * RH) / RW;
+    const ux = rz, uz = -rx, hw = Math.min(p.bulk ? 6 : 3.6, L * 0.42), hh = (hw * RH) / RW;
     let mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
     const ix = cx - mx, iz = cz - mz, id = Math.hypot(ix, iz) || 1;
     mx += (ix / id) * (hh + 0.55); mz += (iz / id) * (hh + 0.55);

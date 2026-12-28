@@ -22,6 +22,7 @@ import { initCompass } from './ui/compass.js';
 import { initViewSwitch } from './ui/viewSwitch.js';
 import { initActions } from './ui/actions.js';
 import { initHighlights } from './ui/highlights.js';
+import { initInvest } from './ui/invest.js';
 import { initLocality } from './ui/locality.js';
 import { initPromo } from './ui/promo.js';
 import { initTapHint } from './ui/tapHint.js';
@@ -43,6 +44,7 @@ function theme(P) {
 /** Select a plot everywhere (3D highlight, card, map, URL). */
 function select(n, { fly = false } = {}) {
   if (!plot(n)) return;
+  n = plot(n).n;
   S.sel = n;
   showSelection(n);
   showPlot(n);
@@ -102,7 +104,7 @@ async function boot() {
     return;
   }
   Object.assign(S, data);
-  S.layout.plots.forEach(p => S.plotsByN.set(p.n, p));
+  S.layout.plots.forEach(p => (p.members || [p.n]).forEach(n => S.plotsByN.set(n, p)));   // a site of a bulk block leads to the block
   S.hasStatus = Object.values(S.status).some(v => v !== 'available');
   theme(S.project);
 
@@ -114,6 +116,7 @@ async function boot() {
   initActions();
   initHighlights();
   initLocality();
+  initInvest();
   initPromo();
   on('mode', () => { recolor(); renderLegend(); emit('recolor'); });
   initLayers();

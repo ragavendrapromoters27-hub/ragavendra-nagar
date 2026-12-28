@@ -14,6 +14,7 @@ export function validateLayout(L) {
   const seen = new Set();
   (L.plots || []).forEach((p, i) => {
     const id = `plot #${i} (n=${p && p.n})`;
+    if (p.members && !(Array.isArray(p.members) && p.members.includes(p.n) && p.members.every(Number.isInteger))) e.push(`${id}: members must be plot numbers, its own included`);
     if (!Number.isInteger(p.n) || p.n < 1) e.push(`${id}: n must be a positive whole number`);
     if (seen.has(p.n)) e.push(`${id}: duplicate plot number`);
     seen.add(p.n);
@@ -69,7 +70,7 @@ export function validateMap(M, L) {
 
 /** plot-status.json: { "plot number": "available" | "booked" | "sold" }. */
 export function validateStatus(raw, L) {
-  const e = [], have = new Set((L?.plots || []).map(p => p.n));
+  const e = [], have = new Set((L?.plots || []).flatMap(p => p.members || [p.n]));
   for (const k in raw || {}) {
     if (k.startsWith('_')) continue;
     const v = String(raw[k]).trim().toLowerCase();

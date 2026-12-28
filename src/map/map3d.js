@@ -1,22 +1,33 @@
 // Google 3D satellite map: the layout model (GLB) placed at its GPS position, plus labels.
-import { S, plot, emit, on } from '../state.js';
+import { S, plot, statusOf, emit, on } from '../state.js';
 import { plotColor } from '../data/status.js';
 import { inPoly } from '../scene/util.js';
-import { modelURL, selectionURL, selectionOrigin, numbersURL, balloonURL, origin } from './model.js';
+import { modelURL, soldOpacity, selectionURL, selectionOrigin, numbersURL, balloonURL, gateArchURL, origin } from './model.js';
 import { groundAt, flat, setSeaLevel, atSeaLevel } from './ground.js';
 import { CAL, centre, entrance, svgLabel, labelList, areaBox, startLL, isTall, homeRange, siteSpan } from './shared.js';
 import { DG } from './geo.js';
 import { routeArrows, chevronAt } from '../data/route.js';
+import { bigness, presetView } from '../scene/cameras.js';
 import { makePointers, safeRect } from '../scene/pointers.js';
 
-// The map opens 740 m out (startRange), with the whole layout and its surroundings in view.
+// The map opens on the same view as the 3D view's Aerial 3D (startView).
 // Landmarks that are off screen get an arrow at the screen edge. Zooming out goes to about farRange(), where the
 // villages, highway and railway are in view and the layout is picked out by its yellow boundary and a big name tag.
 // Park / temple / road labels only appear when zoomed in (closer than DETAIL_R).
-const START_TILT = 40;
 /** how much further out to stand so the site fits the free area instead of the whole screen */
 const fitFree = (w = innerWidth, h = innerHeight) => { const R = safeRect(); return Math.min(1.8, Math.max(1, h / (R.b - R.t), w / (R.r - R.l))); };
-const startRange = () => 740;   // metres from the site, on every screen (the balloons beside the bypass are in view; keep below DETAIL_R)
+const FOV = 35 * DG;   // Google's vertical field of view (checked against the drawn boundary)
+/** The opening view: the 3D view's "Aerial 3D" (layout.json cameras.aerial), so both views open alike. Same spot, angle
+ *  and direction; the distance is changed for Google's narrower lens, so things come out the same size. h: map height.
+ *  -> { spot: [x, z], range, tilt, turn: degrees clockwise from the layout's north, at: where the spot sits on the screen } */
+const startView = (h = innerHeight) => {
+  const v = presetView('aerial');
+  if (!v) return { spot: centre(), range: 740, tilt: 40, turn: 90, at: safeRect() };
+  const dx = v.target.x - v.pos.x, dy = v.pos.y - v.target.y, dz = v.target.z - v.pos.z, flat = Math.hypot(dx, dz);
+  const range = Math.hypot(flat, dy) * Math.tan((v.fov * DG) / 2) / Math.tan(FOV / 2) * (h / innerHeight);
+  return { spot: [v.target.x, v.target.z], range: Math.min(DETAIL_R - 20, range), tilt: Math.atan2(flat, dy) / DG, turn: Math.atan2(dx, -dz) / DG, at: { l: v.at[0], r: v.at[0], t: v.at[1], b: v.at[1] } };
+};
+const startRange = () => startView().range;
 const farRange = () => Math.max(3500, homeRange()) * (isTall() ? 1.25 : 1);
 const DETAIL_R = 800;
 
@@ -53,7 +64,7 @@ export async function build3D(el, ctx) {
   const home = () => { const [cx, cz] = centre(), E = entrance(); return geo.ll(cx + (E[0] - cx) * 0.15, cz + (E[1] - cz) * 0.15); };
   const ar = areaBox(geo);
   const map = new Map3DElement({
-    center: { ...startLL(geo), altitude: GA }, range: geo ? startRange() : 1500, tilt: geo ? START_TILT : 0, heading: geo ? geo.view : 0, mode: LM.mapType,
+    center: { ...startLL(geo), altitude: GA }, range: geo ? startRange() : 1500, tilt: geo ? startView().tilt : 0, heading: geo ? (geo.north + startView().turn + 360) % 360 : 0, mode: LM.mapType,
     // Google keeps the camera itself (not the spot it looks at) inside the bounds, and from far out the camera
     // stands a couple of km back from the site: the box allows for that.
     ...(ar ? { bounds: grow(ar, farRange() * 1.35 * 0.8), maxAltitude: GA + farRange() * 1.4 } : {}),
@@ -114,7 +125,7 @@ export async function build3D(el, ctx) {
   // close view of a plot, with the plot in the middle of what the panels and the plot card leave free
   const plotView = (n, h) => {
     const p = plot(n); if (!p || !geo) return null;
-    const V = { center: { ...geo.ll(p.c[0], p.c[1]), altitude: GA }, range: isTall() ? 120 : 90, tilt: 40, heading: h };
+    const V = { center: { ...geo.ll(p.c[0], p.c[1]), altitude: GA }, range: (isTall() ? 120 : 90) * bigness(p), tilt: 40, heading: h };
     const R = safeRect(), card = document.getElementById('card');
     if (document.body.classList.contains('card-open') && card) {
       if (innerWidth >= 900) R.r = Math.min(R.r, innerWidth - card.offsetWidth - 18);   // card on the right
@@ -185,7 +196,7 @@ export async function build3D(el, ctx) {
       watchF = 0;
       if (keep) {
         const c = map.center;
-        if (!c || Math.abs(c.lat - keep.center.lat) > 2e-4 || Math.abs(c.lng - keep.center.lng) > 2e-4 || Math.abs((+map.range || 0) - keep.range) > 30) setCam(keep);
+        if (!c || Math.abs(c.lat - keep.center.lat) > 2e-4 || Math.abs(c.lng - keep.center.lng) > 2e-4 || Math.abs((+map.range || 0) - keep.range) > 30 || Math.abs((+c.altitude || 0) - GA) > 20) setCam(keep);   // (Google may also drop it hundreds of metres below the ground)
       }
       if (!ready) { ptr && ptr.update(); return; }   // still settling on the opening view: leave Google's numbers alone
       const L = lookAt(); if (!L) return;
@@ -230,7 +241,6 @@ export async function build3D(el, ctx) {
   // Where a spot lands on the screen, from the camera numbers (Google gives no projection for the 3D map).
   // the map element's size (on phones it stops at the footer bar, so it is shorter than the window)
   const vw = () => map.clientWidth || innerWidth, vh = () => map.clientHeight || innerHeight;
-  const FOV = 35 * DG;   // Google's vertical field of view (checked against the drawn boundary)
   const camNow = () => ({ center: map.center, tilt: map.tilt, heading: map.heading, range: map.range });
   const project = (x, z, V = camNow()) => {
     const c = V.center; if (!c) return null;
@@ -276,16 +286,9 @@ export async function build3D(el, ctx) {
     V.center = { lat: c.lat + n / 111320, lng: c.lng + e / (111320 * Math.cos(c.lat * DG)), altitude: c.altitude ?? GA };
     return Math.hypot(tx - p.x, ty - p.y);
   };
-  // On phones the opening view looks a little to the side of the site, towards the balloons, so both are on the narrow screen.
-  const startSpot = () => {
-    const c = centre(), B = isTall() ? (S.layout.landmarkModels || []).filter(b => b.t === 'balloon') : [];
-    if (!B.length) return c;
-    const mid = k => B.reduce((s, b) => s + b.c[k], 0) / B.length;
-    return [0, 1].map(k => c[k] + (mid(k) - c[k]) * 0.34);
-  };
   const startCam = () => {
-    const [cx, cz] = startSpot(), V = { center: { ...geo.ll(cx, cz), altitude: GA }, range: startRange(), tilt: START_TILT, heading: geo.view };
-    for (let i = 0; i < 4; i++) aim(V, [cx, cz]);
+    const { spot, range, tilt, turn, at } = startView(vh()), V = { center: { ...geo.ll(...spot), altitude: GA }, range, tilt, heading: (geo.north + turn + 360) % 360 };
+    for (let i = 0; i < 4; i++) aim(V, spot, at);
     return V;
   };
   // Google shifts the opening camera a little on its own; once the map has settled, slide it back onto the site.
@@ -298,7 +301,7 @@ export async function build3D(el, ctx) {
       if (P && c && Math.hypot((P.center.lat - c.lat) * 111320, (P.center.lng - c.lng) * 111320 * Math.cos(c.lat * DG)) > 2) setCam(P); else aimLeft = 0;
       return;
     }
-    const V = camNow(), err = aim(V, startSpot());
+    const V = camNow(), O = startView(vh()), err = aim(V, O.spot, O.at);
     if (err > 12) map.center = V.center; else aimLeft = 0;
   });
   if (import.meta.env.DEV) window.__mapDbg = { project, S, map };   // for checking the arrows by hand
@@ -353,14 +356,16 @@ export async function build3D(el, ctx) {
           if (nu) { numEl = add(new M({ src: nu, ...ORI() })); if (!CAL) numEl.addEventListener('gmp-click', onTap); }
         } catch (e) { useModel = false; mdl = null; console.warn('[map] 3D model:', e); }
       }
-      // the balloons of the festival ground, as in the 3D view
+      // the balloons of the festival ground and the welcome arch, as in the 3D view
       if (useModel && !CAL) {
         try {
           (S.layout.landmarkModels || []).filter(b => b.t === 'balloon').forEach(b => add(new Model3DElement({ src: balloonURL(b), position: A(b.c[0], b.c[1], b.y), altitudeMode: 'RELATIVE_TO_GROUND', orientation: { heading: geo.north, tilt: 0, roll: 0 } })));
-        } catch (e) { console.warn('[map] balloons:', e); }
+          const G1 = S.layout.gateArch;
+          G1 && add(new Model3DElement({ src: gateArchURL(), position: A(G1.at[0], G1.at[1], 0), altitudeMode: 'RELATIVE_TO_GROUND', orientation: { heading: geo.north, tilt: 0, roll: 0 } }));
+        } catch (e) { console.warn('[map] balloons, arch:', e); }
       }
       if (!useModel) {
-        S.layout.plots.forEach(p => add(new Polygon3DElement({ path: p.poly.map(([x, z]) => A(x, z, 0.8)), altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, fillColor: plotColor(p) + 'e6', strokeColor: '#ffffff', strokeWidth: 1.5, drawsOccludedSegments: true })));
+        S.layout.plots.forEach(p => add(new Polygon3DElement({ path: p.poly.map(([x, z]) => A(x, z, 0.8)), altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, fillColor: plotColor(p) + (statusOf(p.n) === 'sold' && soldOpacity() < 1 ? Math.round(soldOpacity() * 255).toString(16).padStart(2, '0') : 'e6'), strokeColor: '#ffffff', strokeWidth: 1.5, drawsOccludedSegments: true })));
       }
       // The road map draws Google's own grey building blocks, which would stand on top of the plots: cleared inside the site.
       if (atSeaLevel() && lib.FlattenerElement) {
@@ -371,7 +376,7 @@ export async function build3D(el, ctx) {
       detail = []; farOnly = []; detailOn = null;
       labelList(!useModel).filter(l => !(useModel && l.road)).forEach(l => {
         const ia = (l.plot || l.cu) && !CAL;
-        const m = add(new (ia ? Marker3DInteractiveElement : Marker3DElement)({ position: useModel ? AB(l.x, l.z, l.cu ? 11 : 8) : A(l.x, l.z, l.plot ? 6 : 7), altitudeMode: useModel ? 'ABSOLUTE' : 'RELATIVE_TO_GROUND', drawsWhenOccluded: true }));
+        const m = add(new (ia ? Marker3DInteractiveElement : Marker3DElement)({ position: useModel ? AB(l.x, l.z, l.y || (l.cu ? 11 : 8)) : A(l.x, l.z, l.y || (l.plot ? 6 : 7)), altitudeMode: useModel ? 'ABSOLUTE' : 'RELATIVE_TO_GROUND', drawsWhenOccluded: true }));
         const tp = document.createElement('template');
         tp.innerHTML = svgLabel(l.t, l.o).s;
         m.appendChild(tp);

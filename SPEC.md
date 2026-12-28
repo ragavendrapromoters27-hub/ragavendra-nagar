@@ -354,6 +354,8 @@ right-drag rotates and tilts, wheel zooms. Camera limits: polar angle < 88°, di
 | WhatsApp | WhatsApp glyph (green `#0e9f4a`) | Opens WhatsApp straight away with the **general** message; logged as an anonymous enquiry. Hidden if there is no number. |
 | Instagram | gradient camera glyph | Opens `contact.instagram`. Hidden if empty. *(extra)* |
 | Highlights | filled star (amber `#ffb300`, darker outline) | Opens the Highlights dialog (4.9). Hidden when `highlights.items` is empty. *(extra)* |
+| Drone Video | drone with a play mark (violet) | Opens `contact.droneVideo` in a new tab. Hidden when empty. *(extra)* |
+| Value for Investment | rising chart (green) | Opens the investment dialog (`investment.items`: from ➜ to, with an "expected" note). Hidden when empty. *(extra)* |
 | Locality | map pin (blue `#1877f2`, darker outline) | Opens the Locality dialog (4.9). Hidden when `locality.groups` is empty. *(extra)* |
 | Offers | gift box (orange `#ea4d0c`) | Opens the lead form in **offer mode** (no plot, no WhatsApp; it saves to the sheet and shows a thank-you). Label and `aria-label` from `offer.button`. *(extra)* |
 | Site Details | text | Phones: opens the details sheet. Desktop: opens the side panel (shown only while it is closed). |
@@ -388,7 +390,10 @@ Google's own map buttons are hidden; the app's compass stays. On phones the butt
 ### 4.7 Plot card (tap a plot)
 | Row | Source / formula |
 |---|---|
-| Title | `Plot No. {n}` |
+| Title | `Plot No. {n}`. A **sold** plot shows only this and a bold **SOLD OUT**: no details, buttons or note (client, December 2026) |
+| Bulk block | Plots 10 to 15 are one plot in `layout.json` (`n: 10`, `members`, `bulk { title, sites, rows }`; built in `tools/build-layout.mjs`): its name lies on the plot, it is gold (`colors.bulk`) in Status colours while available, the card shows `bulk.rows`, any of its site numbers finds it, and counts include every site (client, December 2026) |
+| Layout roads on the map | Black with white centre lines (`colors.roadMap`) in Map View; asphalt picture in the 3D view (client, December 2026) |
+| Sold plots on the map | See-through in Map View, in every colour mode: the satellite photo or road map shows under a light tint (`colors.soldOpacityMap`, 0 = clear, 1 = solid; now 0.3). Solid in the 3D view (client, December 2026) |
 | Subtitle | `{facing} facing · Corner plot · {approvalShort}` |
 | Status | coloured pill (only when status data exists) |
 | Area (approx.) | `area_m2 × 10.7639` sq.ft · `sq.ft ÷ 435.6` cents; for an available plot in `plot-sheet.json`, the sheet's sq.ft and cents as given (`1,691.25 sq.ft · 3.883 cents`) |
@@ -396,7 +401,7 @@ Google's own map buttons are hidden; the app's compass stays. On phones the butt
 | Facing | every facing with ≥ 3 m frontage |
 | Main frontage | the figure of the side along the road (no `≈`); `≈ front[0] × 3.28084` ft only when no figure fits |
 | Abutting road | road name from `roads[]`, or `{roadFt} ft road` |
-| **Enquire on WhatsApp** | Opens **WhatsApp straight away** (no form, Q4 = A) with the plot's message, and logs an anonymous enquiry for that plot. A sold plot shows **Ask about similar plots** and uses the sold message. |
+| **Enquire on WhatsApp** | Opens **WhatsApp straight away** (no form, Q4 = A) with the plot's message, and logs an anonymous enquiry for that plot. |
 | **Share this plot** | `navigator.share` → else copy the link ("Link copied ✓") → else a prompt with the link |
 | Note | `WhatsApp {number} · Areas are approximate.` |
 
@@ -584,6 +589,7 @@ screens a preset pulls back (up to 2.3×, entrance 1.5×) so the same area fits.
   **free part of the screen**: below the top bar and toolbar, above the plot card on phones, and left of the card on
   desktop. The opening view and Top view are centred the same way, so nothing important sits under a panel.
 - The camera is held within `areaRadiusM` of the site, and zooming out is capped; **Back to site** appears when away.
+- **Welcome arch** (`layout.json gateArch`, `scene/gateArch.js`): over the 30 ft road at the PAP Canal bridge, in both views.
 - `openFirst`: the page opens on Map View (client, December 2026); without a key or GPS corners it opens on 3D View.
 - `mapType`: the map opens on `SATELLITE` (earth view); the Map / Satellite button switches to the road map and back.
 - **Directions** (chip in 3D View, button in Map View): moving arrows along `layout.json directions`, from NH 83 to the entrance.

@@ -1,10 +1,10 @@
-// The dialogs that dim the view: the Offers / enquiry form (#lead), Locality (#loc) and Highlights (#hl).
+// The dialogs that dim the view: the Offers / enquiry form (#lead), Locality (#loc), Highlights (#hl) and Investment (#inv).
 // Only one is open at a time: opening one closes the others (and the other popups listening to 'closePopups').
 // They share the body's lead-open class (the dimming, with the bottom buttons hidden), which goes only when none
 // of them is left open, so a late close of one can never bring the buttons back over another.
 import { emit } from '../state.js';
 
-const IDS = ['lead', 'loc', 'hl'];
+const IDS = ['lead', 'loc', 'hl', 'inv'];
 const el = id => document.getElementById(id);
 const anyOpen = () => IDS.some(id => el(id)?.classList.contains('open'));
 
