@@ -459,7 +459,7 @@ then a ✓ thank-you that closes itself after 2.8 s. No WhatsApp.
 | URL | Effect |
 |---|---|
 | `?plot=N` | Opens with plot N selected and flown to (Share this plot links). The URL updates as plots are selected (`history.replaceState`). |
-| `?view=map` | Opens straight on Map View |
+| `?view=map` / `?view=3d` | Opens straight on Map View / 3D View (without it: `map.json openFirst`) |
 | `?calibrate` | Opens the GPS corner tool on the map |
 | `?utm_source=&utm_medium=&utm_campaign=` | Kept for the session and sent with every enquiry |
 
@@ -584,7 +584,8 @@ screens a preset pulls back (up to 2.3×, entrance 1.5×) so the same area fits.
   **free part of the screen**: below the top bar and toolbar, above the plot card on phones, and left of the card on
   desktop. The opening view and Top view are centred the same way, so nothing important sits under a panel.
 - The camera is held within `areaRadiusM` of the site, and zooming out is capped; **Back to site** appears when away.
-- `mapType`: the map opens on `ROADMAP` (client, December 2026); the Satellite / Map button switches to the photo and back.
+- `openFirst`: the page opens on Map View (client, December 2026); without a key or GPS corners it opens on 3D View.
+- `mapType`: the map opens on `SATELLITE` (earth view); the Map / Satellite button switches to the road map and back.
 - **Directions** (chip in 3D View, button in Map View): moving arrows along `layout.json directions`, from NH 83 to the entrance.
 - The layout model is exported from the Three.js scene as a **GLB data URL** (core glTF only: Google accepts no
   extensions), anchored at the layout centre, in the current plot colours. Google only loads a model while its anchor
@@ -629,7 +630,7 @@ It shows the ground height at each click (for `groundAltitudeM`).
 |---|---|---|
 | `layout.json` | `units, source, boundary[[x,z]], entrance[x,z], entranceWidth, entranceDir, frontage, plots[], roads[], extRoads[], commonUse[], surroundings[], cameras{}` | CAD trace + plot table (`tools/cad-import/`). **Generated: don't edit by hand.** |
 | `project.json` | `name, nameLocal, promoter, approvalLine, approvalShort, place, addressLocal, lang, logo, peek[], contact{}, locality{}, highlights{}, messages{}, leadForm{}, sizeBands[], colors{}, scene{}, promo{}, offer{}, disclaimer, tabs[]` | Intake Sheet import (Q1 = A) or by hand |
-| `map.json` | `corners{}, cornerNames{}, approxCenter, streetView, streetViewHeading, groundAltitudeM, ground{x0,z0,step,nx,nz,h}, areaRadiusM, mapType, rotationDeg, renderer` (**no API key**) | `?calibrate`, `tools/ground/` |
+| `map.json` | `corners{}, cornerNames{}, approxCenter, streetView, streetViewHeading, groundAltitudeM, ground{x0,z0,step,nx,nz,h}, areaRadiusM, mapType, openFirst, rotationDeg, renderer` (**no API key**) | `?calibrate`, `tools/ground/` |
 | `plot-status.json` | `{ "12": "sold", "14": "booked" }`; a missing plot is available; keys starting with `_` are comments | Q3 |
 | `surroundings.json` *(optional)* | `turbines, roads, rail, power, water, places` in layout metres | `tools/surroundings/osm.mjs` |
 | `plot-sides.json` *(optional)* | `{ sides: { "12": [45, 30, null, 30] } }`: the figure written on the CAD plan for each drawn side, in the order of `poly` (`null` = no figure on the plan) | `tools/cad-sides/build.mjs <plan.pdf>` |

@@ -1,4 +1,4 @@
-// Top right: the main view switch, 3D View | Map View (3D by default). Map View is greyed out when the
+// Top right: the main view switch, 3D View | Map View (which one opens first: map.json "openFirst"). Map View is greyed out when the
 // Google map cannot be shown (no Google key, or no GPS corners in map.json).
 import { $, on } from '../state.js';
 

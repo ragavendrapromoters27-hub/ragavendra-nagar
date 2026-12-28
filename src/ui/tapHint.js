@@ -19,7 +19,7 @@ const toScreen = p => {
 
 export function initTapHint() {
   try { if (sessionStorage.getItem(KEY)) return; } catch { /* private mode: show it */ }
-  if (S.qs.get('plot') || S.qs.get('view') === 'map') return;
+  if (S.qs.get('plot') || S.mapOn) return;
 
   setTimeout(() => {
     if (S.mapOn || S.sel != null) return;

@@ -24,6 +24,7 @@
     ]
   },
   "areaRadiusM": 4000,
-  "mapType": "ROADMAP",
+  "mapType": "SATELLITE",
+  "openFirst": true,
   "renderer": "3d"
 }

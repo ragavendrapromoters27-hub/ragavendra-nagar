@@ -146,7 +146,9 @@ async function boot() {
   $('loading').style.opacity = '0';
   setTimeout(() => $('loading').remove(), 450);
   if (plot(n)) setTimeout(() => select(n, { fly: true }), 350);
-  if (S.qs.get('view') === 'map') setMap(true);
+  // map.json "openFirst": the page opens on Map View (when the map can be shown); ?view=3d or ?view=map overrides it
+  const view = S.qs.get('view');
+  if (view === 'map' || (view !== '3d' && S.map.openFirst && mapAvailable())) setMap(true);
 
   initTapHint();             // "tap any plot" hand, once the opening view is up
   setTimeout(flushQueue, 2500);   // retry leads that could not be sent on an earlier visit

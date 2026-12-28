@@ -49,7 +49,7 @@ export const mapAvailable = () => hasKey() && (!!geo || CAL);
 export function initMap(h) {
   handlers = h;
   Object.assign(corners, S.map.corners || {});
-  // opens on this type (the road map unless map.json says otherwise); the button switches to the satellite photo and back
+  // opens on this type (map.json "mapType"; the road map if it is not set); the button switches between the satellite photo and the road map
   const want = String(S.map.mapType || '').toUpperCase();
   S.map.mapType = CAL ? 'SATELLITE' : /^(HYBRID|SATELLITE)$/.test(want) ? want : 'ROADMAP';
   mapType = S.map.mapType;
