@@ -15,13 +15,26 @@ export const offerBadges = () => (S.project?.offer?.badges || []).map(b => {
 /** one offer: its picture and text */
 export const offerHTML = b => `<img src="${esc(b.icon)}" alt="">${esc(b.text)}`;
 
+/** what is close by (project.json loadingPlaces), shown one at a time while the map loads (runOffers) */
+const placesHTML = () => {
+  const L = (S.project?.loadingPlaces || []).filter(p => p?.name);
+  return L.length ? `<ul class="wplc">${L.map((p, i) => `<li${i ? '' : ' class="in"'}><i>${esc(p.icon || '📍')}</i><span>${esc(p.name)}</span>${p.dist ? `<b>${esc(p.dist)}</b>` : ''}</li>`).join('')}</ul>` : '';
+};
+
 /** HTML of the waiting screen; pass the element it goes into to runOffers() once it is on the page. */
 export const waitHTML = text =>
-  `<div class="wait"><div class="wlogo"><i></i><img src="${esc(logo())}" alt=""></div><div class="wtxt">${esc(text)}</div>`
+  `<div class="wait"><div class="wlogo"><i></i><img src="${esc(logo())}" alt=""></div><div class="wtxt">${esc(text)}</div>${placesHTML()}`
   + '<div class="wofr" aria-hidden="true" hidden><span>Offers</span><b></b></div></div>';
 
-/** Cycle through the offers in box's waiting screen; stops by itself once the screen is gone. */
+/** Cycle through the nearby places and the offers in box's waiting screen; stops by itself once the screen is gone. */
 export function runOffers(box) {
+  const P = [...box.querySelectorAll('.wplc li')];
+  let k = 0;
+  const pt = P.length > 1 && setInterval(() => {
+    if (!P[0].isConnected) { clearInterval(pt); return; }
+    P[k].classList.remove('in');
+    P[k = (k + 1) % P.length].classList.add('in');
+  }, 2000);
   const el = box.querySelector('.wofr'), list = offerBadges();
   if (!el || !list.length) return;
   const b = el.querySelector('b');

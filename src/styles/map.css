@@ -16,6 +16,7 @@ body.map-mode #compass { z-index: 7; }
 #gmapMsg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: min(440px, calc(100% - 32px)); background: #fff; border-radius: 16px; padding: 18px 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); font-size: 14px; line-height: 1.55; display: none; }
 #gmapMsg.show { display: block; }
 #gmapMsg.waiting { background: var(--load); color: #fff; padding: 28px 20px 24px; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); }
+body:has(#gmapMsg.waiting.show) #lmkMap { display: none; }   /* no landmark tags on top of the loading box */
 #gmapMsg h3 { margin: 0 0 8px; font-size: 16px; }
 #gmapMsg code { background: #f1f3f5; padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
 #gmapMsg .spin, #svMsg .spin { border-color: rgba(0, 0, 0, .12); border-top-color: var(--acc); margin: 0 auto 10px; }

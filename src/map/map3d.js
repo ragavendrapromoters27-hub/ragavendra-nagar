@@ -9,14 +9,14 @@ import { DG } from './geo.js';
 import { routeArrows, chevronAt } from '../data/route.js';
 import { makePointers, safeRect } from '../scene/pointers.js';
 
-// The map opens 600 m out (startRange), with the whole layout and its surroundings in view.
+// The map opens 740 m out (startRange), with the whole layout and its surroundings in view.
 // Landmarks that are off screen get an arrow at the screen edge. Zooming out goes to about farRange(), where the
 // villages, highway and railway are in view and the layout is picked out by its yellow boundary and a big name tag.
 // Park / temple / road labels only appear when zoomed in (closer than DETAIL_R).
 const START_TILT = 40;
 /** how much further out to stand so the site fits the free area instead of the whole screen */
 const fitFree = (w = innerWidth, h = innerHeight) => { const R = safeRect(); return Math.min(1.8, Math.max(1, h / (R.b - R.t), w / (R.r - R.l))); };
-const startRange = () => 600;   // metres from the site, on every screen
+const startRange = () => 740;   // metres from the site, on every screen (the balloons beside the bypass are in view; keep below DETAIL_R)
 const farRange = () => Math.max(3500, homeRange()) * (isTall() ? 1.25 : 1);
 const DETAIL_R = 800;
 
@@ -276,9 +276,16 @@ export async function build3D(el, ctx) {
     V.center = { lat: c.lat + n / 111320, lng: c.lng + e / (111320 * Math.cos(c.lat * DG)), altitude: c.altitude ?? GA };
     return Math.hypot(tx - p.x, ty - p.y);
   };
+  // On phones the opening view looks a little to the side of the site, towards the balloons, so both are on the narrow screen.
+  const startSpot = () => {
+    const c = centre(), B = isTall() ? (S.layout.landmarkModels || []).filter(b => b.t === 'balloon') : [];
+    if (!B.length) return c;
+    const mid = k => B.reduce((s, b) => s + b.c[k], 0) / B.length;
+    return [0, 1].map(k => c[k] + (mid(k) - c[k]) * 0.34);
+  };
   const startCam = () => {
-    const [cx, cz] = centre(), V = { center: { ...geo.ll(cx, cz), altitude: GA }, range: startRange(), tilt: START_TILT, heading: geo.view };
-    for (let i = 0; i < 4; i++) aim(V);
+    const [cx, cz] = startSpot(), V = { center: { ...geo.ll(cx, cz), altitude: GA }, range: startRange(), tilt: START_TILT, heading: geo.view };
+    for (let i = 0; i < 4; i++) aim(V, [cx, cz]);
     return V;
   };
   // Google shifts the opening camera a little on its own; once the map has settled, slide it back onto the site.
@@ -286,7 +293,12 @@ export async function build3D(el, ctx) {
   map.addEventListener('gmp-steadychange', e => {
     if (!e.isSteady || !aimLeft) return;
     aimLeft--;
-    const V = camNow(), err = aim(V);
+    if (sel != null) {   // opened on a plot (a shared link): onto that plot, clear of its card
+      const P = plotView(sel, geo.view), c = map.center;
+      if (P && c && Math.hypot((P.center.lat - c.lat) * 111320, (P.center.lng - c.lng) * 111320 * Math.cos(c.lat * DG)) > 2) setCam(P); else aimLeft = 0;
+      return;
+    }
+    const V = camNow(), err = aim(V, startSpot());
     if (err > 12) map.center = V.center; else aimLeft = 0;
   });
   if (import.meta.env.DEV) window.__mapDbg = { project, S, map };   // for checking the arrows by hand
@@ -315,6 +327,7 @@ export async function build3D(el, ctx) {
       cam(V.center, V.range, V.tilt, V.heading);
     },
     heading: () => +map.heading || 0,
+    project: (x, z) => project(x, z),
     northUp() { stopOrbit(); map.flyCameraTo({ endCamera: { center: map.center, range: map.range, tilt: map.tilt, heading: 0 }, durationMillis: 700 }); },
     draw() {
       geo = ctx.geo();

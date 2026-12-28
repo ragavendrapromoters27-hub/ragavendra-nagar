@@ -392,6 +392,11 @@
     "hide": [],
     "items": []
   },
+  "loadingPlaces": [
+    { "icon": "🚌", "name": "Sakthi Mill Bus Stop", "dist": "1 min" },
+    { "icon": "🛣️", "name": "Pollachi Western Bypass – NH", "dist": "70 m" },
+    { "icon": "⚖️", "name": "Pollachi New Combined Court" }
+  ],
   "promo": {
     "show": false
   },

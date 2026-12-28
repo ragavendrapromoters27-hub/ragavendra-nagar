@@ -135,8 +135,9 @@ async function ensureMap() {
       emit('mapHeading', GM.heading());
       if (S.sel != null) { GM.select(S.sel); GM.jumpPlot(S.sel); }
       // keep the waiting screen up until the 3D photo has filled in (at most 6 s), not over a blurry half-drawn map
-      if (GM.kind === '3d') await steady(el.querySelector('gmp-map-3d'), 6000);
-      authProblem() || msg(null);
+      const m3 = el.querySelector('gmp-map-3d'), drawn = steady(m3, 20000);   // drawn: later than 6 s on a slow line
+      if (GM.kind === '3d') await steady(m3, 6000);
+      if (!authProblem()) { msg(null); drawn.then(() => emit('mapReady')); }
       CAL && calUI(ctx);
     } catch (e) {
       building = null;
@@ -149,4 +150,6 @@ async function ensureMap() {
 export const flyPlotOnMap = n => { if (S.mapOn && GM) GM.flyPlot(n); };
 /** the map back at its opening view (nothing happens before the map is first built: it opens there anyway) */
 export const resetMapView = () => { directions(false); GM?.reset ? GM.reset() : GM?.home(); };
+/** where layout point (x, z) is on the screen, or null (3D map only) */
+export const mapProject = (x, z) => { const p = GM?.project?.(x, z); return p && !p.behind ? p : null; };
 export const mapOrbit = () => GM?.orbit?.();

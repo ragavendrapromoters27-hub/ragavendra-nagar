@@ -28,6 +28,13 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .wlogo i { position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .14); border-top-color: var(--hi); border-right-color: var(--hi); animation: sp 1.1s linear infinite; }
 @keyframes wcoin { 0%, 40% { transform: rotateY(0); } 70%, 100% { transform: rotateY(360deg); } }
 .wtxt { font-size: 15px; white-space: pre-line; }
+.wplc { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; max-width: 340px; display: grid; }
+/* all in the same place, one shown at a time: the box keeps its height */
+.wplc li { grid-area: 1 / 1; visibility: hidden; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .1); text-align: left; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.wplc li.in { visibility: visible; animation: wofr .45s ease-out; }
+.wplc i { font-style: normal; font-size: 18px; }
+.wplc span { flex: 1; }
+.wplc b { color: var(--hi); white-space: nowrap; }
 .wofr { display: flex; flex-direction: column; align-items: center; gap: 7px; margin-top: 8px; min-height: 64px; }
 .wofr[hidden] { display: none; }
 .wofr span { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
@@ -35,7 +42,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .wofr b.in { animation: wofr .45s ease-out; }
 .wofr b img { width: 24px; height: 24px; vertical-align: -6px; margin-right: 8px; }
 @keyframes wofr { from { opacity: 0; transform: translateY(10px) scale(.96); } }
-@media (prefers-reduced-motion: reduce) { .wlogo img, .wlogo i, .wofr b.in { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .wlogo img, .wlogo i, .wofr b.in, .wplc li.in { animation: none; } }
 
 /* ---------- top bar (mobile first) ---------- */
 #top { position: absolute; left: 0; right: 0; top: 0; padding: calc(8px + var(--sat)) 10px 8px 12px; display: flex; align-items: center; gap: 8px; z-index: 20; border-bottom: 1px solid var(--line); box-shadow: 0 2px 12px rgba(20, 30, 50, .08); }

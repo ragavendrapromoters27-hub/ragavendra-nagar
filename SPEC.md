@@ -338,10 +338,10 @@ Every icon-only button has an `aria-label`.
 | Camera chips | One per preset in `layout.json cameras`, labels from the data. Default order: `aerial, top, entrance, common, north, side, wide`, then any others. The active chip is highlighted until the user drags. Phones: solid white chips in the footer's first row. |
 | Promo badge *(extra)* | Round red button with a gold rim showing only `promo.value` (e.g. "30%"), bottom left above the chips (Map View: above the map bar; desktop: just right of the side panel). Soft glow + a light sweep now and then. **Shown only in the opening (wide) view**: it fades out with the landmark arrows once the view zooms in, and hides while any dialog or the sheet is open. Tap → the big badge (section 4.9). |
 
-**Tap hint** (`ui/tapHint.js`): once the opening 3D view is up, a pointing hand taps on a real available plot near
+**Tap hint** (`ui/tapHint.js`): once the opening view (Map View or 3D View) is up, a pointing hand taps on a real available plot near
 the middle of the free part of the screen (clear of landmark arrows and buttons), with "Tap any plot to see its
-details" above it. It goes after ~6.5 s or at the first touch, click, wheel or key, and taps pass through it. Once per
-browser tab; not when the page opens on a plot (`?plot=`) or in Map View. (It replaced v1's earlier full gesture-hint
+details" above it. It goes after 3 s or at the first touch, click, wheel or key, and taps pass through it. Once per
+browser tab; not when the page opens on a plot (`?plot=`). (It replaced v1's earlier full gesture-hint
 overlay, which was removed.)
 
 **Gestures (3D):** touch: one finger **pans**, two fingers **pinch-zoom**, and a **twist turns** the view
@@ -448,7 +448,7 @@ then a ✓ thank-you that closes itself after 2.8 s. No WhatsApp.
 - **Loading screen:** brand `loading` colour background, the logo turning like a coin inside a spinning ring,
   "Loading layout…", and an **offers ticker** (one badge every 2.2 s, slide-in, each with its own 24 px picture from
   `public/brand/offers/<icon>.svg`; the same pictures replace the ✓ in the Offers form's badge list). An inline script in `index.html`
-  shows it before the JS bundle arrives. The same screen is reused while the satellite map loads, and stays up
+  shows it before the JS bundle arrives. The same screen is reused while the satellite map loads (with the nearby places of `project.json loadingPlaces` shown one by one, 2 s each), and stays up
   until Google's 3D tiles are steady (max 6 s). Respects `prefers-reduced-motion`.
 - **Map messages:** a centred white card for setup or key problems, in plain words, with a **Back to 3D view** button.
 - **Street View panel** *(extra)*: nearest Google photo to the entrance, "Open in Google Maps ↗", ×.
@@ -573,7 +573,7 @@ screens a preset pulls back (up to 2.3×, entrance 1.5×) so the same area fits.
 ## 8. Map View
 
 ### 8.1 Behaviour
-- Opens **600 m out, 40° tilt**, heading along the layout, with the whole layout in the middle of the free part of the screen
+- Opens **740 m out, 40° tilt**, heading along the layout, with the whole layout in the middle of the free part of the screen
   and its surroundings in view. Zooming out (up to ~4.7 km) brings the villages, highway and railway into view; from
   ~800 m out the site is marked by a **name banner** (SVG: accent gradient, name + local name).
 - Park, temple and road labels appear only when closer than ~800 m. Landmarks off screen get edge pointers
@@ -907,7 +907,7 @@ These changed during the v1 build, so they are the defaults now:
    two rows at the bottom: camera chips (or the map bar), then icon-only WhatsApp · Instagram · Highlights · Locality ·
    Offers and a Site Details pill.
 5. **Keep the selected plot in view:** when the card opens, the camera slides so the plot isn't under the card or panels.
-6. **Map View opens 600 m out** (it was ~3.5 km out); zoomed out it has a name banner, distance labels for villages, highway and railway, detail
+6. **Map View opens 740 m out** (it was ~3.5 km out); zoomed out it has a name banner, distance labels for villages, highway and railway, detail
    labels only when zoomed in, a capped zoom-out, and a **Back to site** pill.
 7. **Branded waiting screens** (coin-spin logo + offers ticker) on first load and while the map loads; the first one
    runs from inline HTML before the JS bundle arrives.
