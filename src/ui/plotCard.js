@@ -23,7 +23,7 @@ function roadText(p) {
   return p.roadFt ? `${p.roadFt} ft road` : '—';
 }
 
-/** the part of the layout a plot belongs to and its approval (project.json "approvals") */
+/** the part of the layout a plot belongs to and its approval (project.json "approvals"; an empty approval shows none, not the DTCP one) */
 const approvalOf = n => (S.project.approvals || []).find(a => (a.plots || []).includes(n)) || {};
 
 const facingList = p => p.facing.filter((f, i) => i === 0 || p.front[i] >= 3);
@@ -49,7 +49,7 @@ export function showPlot(n) {
   }
   const C = P.colors?.status || {};
   const badge = S.hasStatus ? `<span class="stp" style="background:${esc((p.bulk && st === 'available' && P.colors?.bulk) || C[st] || '#ddd')}">${esc(statusName(n))}</span>` : '';
-  $('cSub').innerHTML = badge + esc([p.bulk ? p.bulk.sites : '', corner && !p.bulk ? 'Corner plot' : '', approvalOf(n).approval || P.approvalShort || ''].filter(Boolean).join(' · '));
+  $('cSub').innerHTML = badge + esc([p.bulk ? p.bulk.sites : '', corner && !p.bulk ? 'Corner plot' : '', approvalOf(n).approval ?? P.approvalShort].filter(Boolean).join(' · '));
   // the figures buyers ask for first, large: cents, facing (or the block's frontages), dimensions
   const rows = [], area = p.areaCent != null ? tile(`${p.areaCent} <small>cents</small>`, esc(areaText(p.area, p.areaSqft, p.areaCent).split(' · ')[0]))
     : tile(esc(areaText(p.area).split(' · ')[1]), esc(areaText(p.area).split(' · ')[0]));

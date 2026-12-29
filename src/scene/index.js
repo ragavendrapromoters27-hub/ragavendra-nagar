@@ -12,6 +12,7 @@ import { buildCanalStrip } from './canal.js';
 import { buildNeighbourhood } from './neighbourhood.js';
 import { buildDirections } from './directions.js';
 import { buildEntrance } from './entrance.js';
+import { buildFences } from './fence.js';
 import { buildLabels } from './labels.js';
 import { flushTrees } from './trees.js';
 import { stopOrbit, heading, jump } from './cameras.js';
@@ -31,6 +32,7 @@ export function buildScene(el) {
   buildPlots();
   buildCommonUse();
   buildEntrance();
+  buildFences();
   buildDirections();
   buildSurroundings(site);
   buildBuildings(surroundGroup);

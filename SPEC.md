@@ -393,6 +393,7 @@ Google's own map buttons are hidden; the app's compass stays. On phones the butt
 | Title | `Plot No. {n}`. A **sold** plot shows only this and a bold **SOLD OUT**: no details, buttons or note (client, December 2026) |
 | Bulk block | Plots 10 to 15 are one plot in `layout.json` (`n: 10`, `members`, `bulk { title, sites, rows }`; built in `tools/build-layout.mjs`): its name lies on the plot, it is gold (`colors.bulk`) in Status colours while available, the card shows `bulk.rows`, any of its site numbers finds it, and counts include every site (client, December 2026) |
 | Block / plots menu | Top menu **Bulk Block \| Plots 10 to 15** (`src/ui/plotTabs.js`): the same land as one block, or as its six plots (the block's `parts` in `layout.json`), each with its own number, sides, card and WhatsApp message; works in both views; `?tab=plots` opens on the plots and is part of their share links (client, December 2026) |
+| Fence | Across the east end of the 24 ft road, towards the Sakthi Convention Centre (`fences` in `tools/build-layout.mjs`, drawn by `src/scene/fence.js`, both views) (client, December 2026) |
 | Main road names | No name over the Pollachi Western Bypass (`mainRoads[].label: false` in `tools/build-layout.mjs`); the NH 83 label shows the client's 300 m (`landmarks.highwayDist`) (client, December 2026) |
 | Layout roads on the map | Black with white centre lines (`colors.roadMap`) in Map View; asphalt picture in the 3D view (client, December 2026) |
 | Sold plots on the map | See-through in Map View, in every colour mode: the satellite photo or road map shows under a light tint (`colors.soldOpacityMap`, 0 = clear, 1 = solid; now 0.3). Solid in the 3D view (client, December 2026) |
@@ -949,7 +950,7 @@ These changed during the v1 build, so they are the defaults now:
 
 ### Client edits, December 2026 ("Edit Works" PDF)
 - **Approvals per plot:** `project.json approvals` (plots, layout, approval): 10–15 Sri Ragavendra Nagar, DTCP; 1–9 Extension,
-  Panchayat approval. The page header stays "DTCP Approved No. 182/2012" on the promoter's instruction.
+  no approval text shown (removed at the client's request, December 2026). The page header stays "DTCP Approved No. 182/2012" on the promoter's instruction.
 - **Plots 7 and 8:** sides from the client's papers, areas unchanged; plot 8 counts as West facing (`FIX` in `tools/build-layout.mjs`).
 - **Landmarks:** `tools/landmarks.mjs` -> `layout.json landmarkModels` (3D models, `src/scene/landmarks.js`) and `surroundings` (names, both views).
 - **Roads A, B, C**, the 30 ft road from the Western Bypass, a second entrance on the north, and water in the PAP canal.

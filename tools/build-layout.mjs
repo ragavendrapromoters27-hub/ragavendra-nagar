@@ -101,6 +101,8 @@ const layout = {
     { id: 'r30', name: '30 ft Road', w: r2(30 * F), wft: 30, pts: [P(201.25, 86), P(201.25, 23)] },
   ],
   northEntrance: P(201.25, 86),
+  // closes the east end of the 24 ft road, towards the convention centre (client, December 2026); just inside the boundary
+  fences: [{ pts: [P(253.3, 22.6), P(251.4, 0.4)], h: 1.8 }],
   extRoads: [],
   // streets right around the site that OpenStreetMap does not have, read off the drone photos (layout metres, indicative)
   localRoads: [
