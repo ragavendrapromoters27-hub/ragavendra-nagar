@@ -1,4 +1,4 @@
-/* Details sheet: on phones a pop-up from the bottom, opened by the Site Details button; on desktop a side panel. */
+/* Details sheet: on phones a pop-up from the bottom, opened by the DTCP Details button; on desktop a side panel. */
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; height: min(86svh, 86vh); z-index: 10; border-radius: 20px 20px 0 0; border-top: 1px solid var(--line); box-shadow: 0 -6px 30px rgba(20, 30, 50, .18); display: flex; flex-direction: column; transform: translateY(calc(100% - var(--peek) - var(--sab))); transition: transform .32s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
 #sheet.full { transform: translateY(0); }
 .sheet.dragging { transition: none; }
@@ -29,9 +29,9 @@
 .sumx .stats div { font-size: 11px; color: var(--mut); line-height: 1.15; }
 .sumx .stats b { display: block; font-size: 16px; color: var(--ink); }
 .sumx .ta { font-size: 12px; color: var(--mut); margin-top: 6px; }
-/* Bottom buttons, see-through: WhatsApp, Offers (enquiry form) and Site Details. Phones: one row at the bottom
-   (the details sheet stays hidden until Site Details is tapped). Desktop: stacked bottom right, above the compass;
-   Site Details shows there only while the side panel is closed. */
+/* Bottom buttons, see-through: WhatsApp, Offers (enquiry form) and DTCP Details. Phones: one row at the bottom
+   (the details sheet stays hidden until DTCP Details is tapped). Desktop: stacked bottom right, above the compass;
+   DTCP Details shows there only while the side panel is closed. */
 #actions { position: absolute; left: 50%; bottom: calc(var(--sab) + 9px); transform: translateX(-50%); z-index: 8; display: flex; gap: 6px; transition: opacity .2s; }
 .act { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #fff; background: rgba(255, 255, 255, .86); backdrop-filter: blur(8px) saturate(1.3); -webkit-backdrop-filter: blur(8px) saturate(1.3); border-radius: 20px; padding: 9px 14px; font-size: 13.5px; font-weight: 800; color: #111827; box-shadow: 0 3px 12px rgba(20, 30, 50, .3); cursor: pointer; white-space: nowrap; }
 .act:hover { background: #fff; }
@@ -43,10 +43,10 @@ a.act { text-decoration: none; }
 #igBtn { color: #b5245c; }
 #drBtn svg { color: #6d28d9; }
 #invBtn svg { color: #15803d; }
-/* phones: everything but Site Details as round icons, sized so that the whole row fits the screen */
+/* phones: everything but DTCP Details as round icons, sized so that the whole row fits the screen */
 @media (max-width: 899.98px) {
   #actions { gap: 4px; }
-  #actions .act:not(#detBtn) { justify-content: center; padding: 0; width: clamp(31px, calc((100vw - 134px) / 6), 44px); height: 42px; }
+  #actions .act:not(#detBtn) { justify-content: center; padding: 0; width: clamp(28px, calc((100vw - 148px) / 6), 44px); height: 42px; }
   #actions .act:not(#detBtn) span { display: none; }
   #actions .act svg { width: 23px; height: 23px; }
   #detBtn { height: 42px; padding: 0 11px; font-size: 13px; }

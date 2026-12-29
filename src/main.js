@@ -123,7 +123,7 @@ async function boot() {
   initMap({ onPlot: (n, fly) => select(n, { fly }), onCommon: id => { deselect(); showCommon(id); } });
   initChips();
   // Switching between 3D View and Map View starts the other view afresh: every popup closes (plot card,
-  // Locality, Highlights, Offers form, and on phones the Site Details sheet) and the view goes back to its
+  // Locality, Highlights, Offers form, and on phones the DTCP Details sheet) and the view goes back to its
   // opening position.
   const switchView = onMap => {
     if (onMap === !!S.mapOn) return;

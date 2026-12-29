@@ -18,7 +18,6 @@ export const landmarkModels = [
 ];
 // arrow: also gets an arrow with its travel time at the screen edge while it is off screen
 export const landmarkNames = [
-  { label: '💧 Overhead Water Tank', p: [-21.3, -21.1], y: 15, only3d: true },
   { label: 'Entrance Arch', p: [-63.6, 40.5], y: 12 },
   { label: '🏫 SV Matric School', p: [-243, -22] },
   { label: '🏛️ Hare Krishna Event Hall', p: [168, 42] },

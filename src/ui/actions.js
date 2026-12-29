@@ -1,4 +1,4 @@
-// Bottom buttons: WhatsApp (straight to WhatsApp), Instagram and Drone Video (project.json contact.instagram, contact.droneVideo; hidden if empty), Offers (enquiry form with no plot) and Site Details (sheet.js).
+// Bottom buttons: WhatsApp (straight to WhatsApp), Instagram and Drone Video (project.json contact.instagram, contact.droneVideo; hidden if empty), Offers (enquiry form with no plot) and DTCP Details (sheet.js).
 import { S, $ } from '../state.js';
 import { openLeadForm, openWhatsAppGeneral } from './leadForm.js';
 

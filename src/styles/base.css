@@ -3,7 +3,7 @@
   --ink: #1d2430; --mut: #5b6575; --card: rgba(255, 255, 255, .96); --line: #e3e6ea;
   --acc: #1f6f5c; --acc2: #e7f3ef; --hi: #f6b80d; --load: #124a3e;
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
-  --peek: 58px;   /* phones: room kept at the bottom for the Site Details button */ --topH: 58px;
+  --peek: 58px;   /* phones: room kept at the bottom for the DTCP Details button */ --topH: 58px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans Tamil", sans-serif; color: var(--ink); background: #cfe3ef; overscroll-behavior: none; }
@@ -94,7 +94,7 @@ body.sheet-up #legend { visibility: hidden; }
 #rotBtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #rotBtn:active { background: var(--acc); color: #fff; border-color: transparent; }
 
-/* camera chips, above the Site Details button */
+/* camera chips, above the DTCP Details button */
 #dock { position: absolute; left: 0; right: 0; bottom: calc(var(--peek) + var(--sab) + 6px); z-index: 6; pointer-events: none; transition: opacity .2s; }
 .chips { display: flex; gap: 5px; overflow-x: auto; padding: 4px 10px 6px; scrollbar-width: none; pointer-events: auto; scroll-snap-type: x proximity; }
 .chips::-webkit-scrollbar { display: none; }

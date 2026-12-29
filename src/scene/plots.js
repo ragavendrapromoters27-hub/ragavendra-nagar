@@ -86,7 +86,7 @@ export function buildPlots() {
 
 /* ---- plot numbers: one mesh of digit quads from a 10-glyph atlas, lying flat on each plot, upright to the north.
    A bulk block (layout.json plots[].bulk) has its name in the lower part of the atlas instead of a number. ---- */
-const GW = 96, GH = 128, BH = 300, AH = GH + BH;
+const GW = 96, GH = 128, BH = 416, AH = GH + BH;
 let atlas = null;
 function digitAtlas() {
   if (atlas) return atlas;
@@ -101,7 +101,8 @@ function digitAtlas() {
       x.fillStyle = '#1d2430'; x.fillText(String(d), cx, cy);
     }
     const p = S.layout.plots.find(q => q.bulk);
-    if (p) [[p.bulk.title.toUpperCase(), 118, 62], [p.bulk.sites, 70, 164], [`${p.areaCent} cents`, 78, 246]].forEach(([t, px, y]) => {
+    const [t1, t2 = ''] = p ? p.bulk.title.toUpperCase().split(/ (?=OF )/) : [];   // "DTCP Block of 6 Plots" on two lines, so it stays large
+    if (p) [[t1, 118, 62], [t2, 118, 180], [p.bulk.sites, 70, 282], [`${p.areaCent} cents`, 78, 362]].forEach(([t, px, y]) => {
       x.font = `bold ${px}px "Segoe UI", Arial, Helvetica, sans-serif`;
       x.lineWidth = 14; x.strokeText(t, GW * 5, GH + y, GW * 10 - 20); x.fillText(t, GW * 5, GH + y, GW * 10 - 20);
     });

@@ -1,6 +1,6 @@
 // Details sheet: peek row + Layout / Rules tabs built from project.json (Locality has its own footer button: locality.js).
-// Phones: hidden until the Site Details button opens it as a pop-up (close: ✕, tap outside, drag down, Esc).
-// Desktop: side panel toggled by ⓘ or Site Details. ('peek' is the closed state on phones.)
+// Phones: hidden until the DTCP Details button opens it as a pop-up (close: ✕, tap outside, drag down, Esc).
+// Desktop: side panel toggled by ⓘ or DTCP Details. ('peek' is the closed state on phones.)
 import { S, $, esc, emit, isDesktop } from '../state.js';
 import { fill } from '../data/units.js';
 import { statusCounts } from '../data/status.js';
@@ -55,7 +55,7 @@ export function initSheet() {
     if (state === 'peek' && !isDesktop()) setSheet('full');
   });
 
-  // ⓘ (desktop side panel) and the Site Details button
+  // ⓘ (desktop side panel) and the DTCP Details button
   $('infoBtn').addEventListener('click', () => setSide(body.classList.contains('side-hidden')));
   $('detBtn').addEventListener('click', () => (isDesktop() ? setSide(true) : setSheet('full')));
   $('moreBtn').addEventListener('click', e => {

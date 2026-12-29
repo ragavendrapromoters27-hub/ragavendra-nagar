@@ -77,7 +77,7 @@ if (plots.length !== 15) throw new Error('expected 15 plots, got ' + plots.lengt
     facing: ['South', 'East'], front: [r2(179.75 * F), r2(58 * F)], road: 'r23', roadFt: 24, corner: true,
     areaSqft: 12102, areaCent: 27.79, sheetLabels: labels.filter(Boolean), planSides: labels.map(v => (v ? +v : null)), sheetEdgeLabels: labels,
     bulk: {
-      title: 'Bulk Block', sites: 'Sites 10 to 15',
+      title: 'DTCP Block of 6 Plots', sites: 'Sites 10 to 15',
       rows: [['South frontage', '180 ft · 24 ft Road'], ['East frontage', '58 ft · 30 ft Road'],
         ['West side', '85.75 ft'], ['North side', '39.25 + 142 ft'],
         ['Entrances', '2 (East & South)'], ['Ideal for', 'Gated layout / Apartments / Villas']],
@@ -142,7 +142,7 @@ const layout = {
     directions: { label: 'Directions', pos: [-60, 150, 45], target: [65, 0, 45],   // phones: looking east along the bypass
       landscape: { pos: [45, 165, 255], target: [62, 0, 35] } },
     top: cam('Top plan', [126, 27], [0, 114, 0.1]),
-    available: cam('Bulk block', [92, 55], [-8, 52, 50]),
+    available: cam('DTCP Block of 6 Plots', [92, 55], [-8, 52, 50]),
     entrance: cam('Entrance', [60, 14], [-42, 13, 3], 1),
     arch: { label: 'Entrance arch', pos: [-59, 8, 53.5], target: [-64, 4.5, 38],   // phones stand back by themselves
       landscape: { pos: [-52, 13, 74], target: [-64, 4.5, 38] } },   // from the bypass, at the canal bridge

@@ -337,7 +337,7 @@
       {
         "icon": "campus",
         "from": "Near Sakthi Mill: 37 acre land",
-        "to": "Future IT Park / Multispeciality Hospital"
+        "to": "Future IT Park / Sovereign AI Park & A&D Park / Multispeciality Hospital"
       }
     ],
     "note": "Expected developments, not yet confirmed. Returns are not guaranteed."
@@ -380,7 +380,7 @@
     "general": "Hi, I'd like details of plots available in {layout}, {place}.",
     "shareTitle": "Plot No. {n} – {layout}",
     "shareText": "Plot No. {n} in {layout}, {place}",
-    "bulk": "Hi, is the Bulk Block (Sites 10 to 15, 27.79 cents) in {layout} still available? Please share the price and details."
+    "bulk": "Hi, is the DTCP Block (6 Plots, 10 to 15, 27.79 cents) in {layout} still available? Please share the price and details."
   },
   "sizeBands": [
     1600,
@@ -521,7 +521,7 @@
           ]
         },
         {
-          "h": "Bulk block for sale",
+          "h": "DTCP Block of 6 Plots for sale",
           "table": [
             [
               "Sites",
@@ -581,7 +581,7 @@
           "h": "Building on a plot",
           "list": [
             "Setbacks, coverage and height follow the Tamil Nadu Combined Development and Building Rules, 2019. Check with the local body before planning a building.",
-            "The bulk block (sites 10 to 15) has a 5 × 5 ft cut corner at the road junction."
+            "The DTCP Block of 6 Plots (sites 10 to 15) has a 5 × 5 ft cut corner at the road junction."
           ]
         },
         {

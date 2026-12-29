@@ -234,7 +234,7 @@
    "planSides": [85.75, 39.25, 21, 142, 58, null, 180],
    "sheetEdgeLabels": ["85.75", "39.25", "21", "142", "58", null, "180"],
    "bulk": {
-    "title": "Bulk Block",
+    "title": "DTCP Block of 6 Plots",
     "sites": "Sites 10 to 15",
     "rows": [
      ["South frontage", "180 ft · 24 ft Road"],
@@ -1568,14 +1568,6 @@
    "road": true
   },
   {
-   "label": "💧 Overhead Water Tank",
-   "p": [-21.3, -21.1],
-   "y": 15,
-   "only3d": true,
-   "wide": false,
-   "mark": true
-  },
-  {
    "label": "Entrance Arch",
    "p": [-63.6, 40.5],
    "y": 12,
@@ -1750,7 +1742,7 @@
    "target": [0, 0, 0.61]
   },
   "available": {
-   "label": "Bulk block",
+   "label": "DTCP Block of 6 Plots",
    "pos": [-18.36, 52, 42.08],
    "target": [-10.36, 0, -7.92]
   },
