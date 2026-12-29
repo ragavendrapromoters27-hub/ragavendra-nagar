@@ -49,7 +49,7 @@ function plinth() {
 const TEXT_LIFT = new THREE.Matrix4().makeTranslation(0, 0.4, 0);
 const raised = o => (o.userData.flatText ? TEXT_LIFT.clone().multiply(o.matrixWorld) : o.matrixWorld);
 
-const modelKey = () => atSeaLevel() + '|' + S.mode + '|' + JSON.stringify(S.status);
+const modelKey = () => S.split + '|' + atSeaLevel() + '|' + S.mode + '|' + JSON.stringify(S.status);
 
 /* Plot numbers read upright from one side only. On the map they are not part of the main model: they are a small
    model of their own (numbersURL), drawn turned by `turn` quarter turns so they read upright for the way the map
@@ -69,7 +69,7 @@ function turned(o, turn) {
 }
 const numCache = new Map();
 export function numbersURL(turn = 0) {
-  const key = turn + '|' + atSeaLevel();
+  const key = turn + '|' + atSeaLevel() + '|' + S.split;
   if (numCache.has(key)) return numCache.get(key);
   scene.updateMatrixWorld(true);
   const o = root.getObjectByName('plotNumbers');
@@ -217,7 +217,7 @@ export function modelURL() {
     Anchored at the plot's own centre (selectionOrigin), so Google loads it as soon as the plot is on screen. */
 export const selectionOrigin = n => { const P = plot(n); return P ? [P.c[0], 0, P.c[1]] : origin(); };
 export function selectionURL(n, turn = 0) {
-  const k = n + '|' + plotColor(plot(n)) + '|' + turn + '|' + atSeaLevel();
+  const sold = S.hasStatus && statusOf(n) === 'sold', k = n + '|' + plotColor(plot(n)) + '|' + turn + '|' + atSeaLevel() + '|' + sold + '|' + S.split;
   if (selCache.has(k)) return selCache.get(k);
   const P = plot(n);
   if (!P) return null;
@@ -226,8 +226,10 @@ export function selectionURL(n, turn = 0) {
   const parts = [];
   sel && sel.traverse(o => { if (!o.isMesh) return; const t = isNumbers(o) ? turned(o, turn) : o; parts.push({ mesh: t, matrices: [raised(t)] }); });
   parts.push(edgeBoxes([P.poly], 0.8, 0xff7a00, 0.3));
-  const sl = sideLengthQuads(P, turn);
-  parts.push({ mesh: sl.mesh, matrices: sl.matrices.map(m => TEXT_LIFT.clone().multiply(m)) });
+  if (!sold) {   // a sold plot shows no dimensions
+    const sl = sideLengthQuads(P, turn);
+    parts.push({ mesh: sl.mesh, matrices: sl.matrices.map(m => TEXT_LIFT.clone().multiply(m)) });
+  }
   // the whole slab stands a little higher than in the 3D view, so the plot's own number (lifted, see TEXT_LIFT) is under it
   const up = new THREE.Matrix4().makeTranslation(0, 0.35, 0);
   parts.forEach(q => { q.matrices = q.matrices.map(m => up.clone().multiply(m)); });
@@ -247,7 +249,7 @@ export function balloonURL(b) {
   return balloonCache.get(b);
 }
 
-/** the welcome arch at the canal bridge, standing on its own anchor */
+/** the welcome arch, standing on its own anchor */
 let archURL = null;
 export function gateArchURL() {
   if (!archURL) {

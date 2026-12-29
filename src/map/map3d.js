@@ -6,7 +6,7 @@ import { modelURL, soldOpacity, selectionURL, selectionOrigin, numbersURL, ballo
 import { groundAt, flat, setSeaLevel, atSeaLevel } from './ground.js';
 import { CAL, centre, entrance, svgLabel, labelList, areaBox, startLL, isTall, homeRange, siteSpan } from './shared.js';
 import { DG } from './geo.js';
-import { routeArrows, chevronAt } from '../data/route.js';
+import { routeArrows, routes, chevronAt } from '../data/route.js';
 import { bigness } from '../scene/cameras.js';
 import { makePointers, safeRect } from '../scene/pointers.js';
 
@@ -109,12 +109,12 @@ export async function build3D(el, ctx) {
   };
   const ORI = (o = origin()) => { return { position: { ...geo.ll(o[0], o[2]), altitude: GA + 0.6 + lift }, orientation: { heading: geo.north, tilt: 0, roll: 0 }, altitudeMode: 'ABSOLUTE' }; };
   const stopOrbit = () => { clearTimeout(orbitT); if (orbitOn) { orbitOn = false; try { map.stopCameraAnimation(); } catch { /* none */ } } };
-  const cam = (c, range, tilt, heading) => { stopOrbit(); keep = null; map.flyCameraTo({ endCamera: { center: { ...c, altitude: GA }, range, tilt, heading }, durationMillis: 1300 }); };
+  const cam = (c, range, tilt, heading) => { stopOrbit(); keep = null; aimLeft = 0; map.flyCameraTo({ endCamera: { center: { ...c, altitude: GA }, range, tilt, heading }, durationMillis: 1300 }); };
   ['pointerdown', 'wheel'].forEach(ev => map.addEventListener(ev, () => orbitOn && stopOrbit(), { passive: true }));
   const setCam = V => { map.center = { ...V.center, altitude: GA }; map.range = V.range; map.tilt = V.tilt; map.heading = V.heading; };
   // close view of a plot, with the plot in the middle of what the panels and the plot card leave free
   const plotView = (n, h) => {
-    const p = plot(n); if (!p || !geo) return null;
+    const p = n?.poly ? n : plot(n); if (!p || !geo) return null;   // a plot number, or a plot (the block)
     const V = { center: { ...geo.ll(p.c[0], p.c[1]), altitude: GA }, range: (isTall() ? 120 : 90) * bigness(p), tilt: 40, heading: h };
     const R = safeRect(), card = document.getElementById('card');
     if (document.body.classList.contains('card-open') && card) {
@@ -180,6 +180,7 @@ export async function build3D(el, ctx) {
     easing = true;
     map.flyCameraTo({ endCamera: { center: { ...c, altitude: GA }, range: Math.min(L.r, maxR), tilt: +map.tilt || 0, heading: +map.heading || 0 }, durationMillis: 700 });
   };
+  let arrows = [], wave = 0, wayRange = 0;   // Directions; wayRange: how far out its view stands (0 = off)
   const watch = () => {
     if (watchF || !geo) return;
     watchF = requestAnimationFrame(() => {
@@ -193,9 +194,9 @@ export async function build3D(el, ctx) {
       const maxR = maxRange();
       if (!L.lifted && L.r > maxR) map.range = maxR;   // a wall when zooming out
       const rr = Math.min(L.r, maxR), { d } = fromSite(L);
-      const away = rr > DETAIL_R || d > Math.max(siteSpan() * 1.6, rr * 0.45);
+      const away = !(rr < wayRange * 1.15) && (rr > DETAIL_R || d > Math.max(siteSpan() * 1.6, rr * 0.45));   // (no name banner over the arrows)
       emit('mapAway', away);
-      setDetail(rr < DETAIL_R, rr >= DETAIL_R || away);
+      setDetail(rr < DETAIL_R, away);
       if (useModel) { setLift(liftFor(rr)); turnNumbers(); }
       moveBanner();
       ptr && ptr.update();
@@ -304,27 +305,36 @@ export async function build3D(el, ctx) {
   });
   if (import.meta.env.DEV) window.__mapDbg = { project, S, map };   // for checking the arrows by hand
 
-  let arrows = [], wave = 0;
   const G = {
     kind: '3d',
-    /** arrows on the road from the main road to the entrance, lighting up one after the other */
+    /** arrows on the roads from the main road to the entrances, lighting up one after the other */
     directions(v) {
       clearInterval(wave);
-      arrows.forEach(a => a.remove()); arrows = [];
+      arrows.forEach(a => a.remove()); arrows = []; wayRange = 0;
       if (!v || !geo) return;
       const LIT = '#ffffff', DIM = '#1a73e8';
-      arrows = routeArrows(16, 4).map(r => new Polygon3DElement({ path: chevronAt(r, 1.7).map(([x, z]) => A(x, z, 1.5)), altitudeMode: 'RELATIVE_TO_GROUND', fillColor: DIM, strokeColor: '#ffffff', strokeWidth: 2, drawsOccludedSegments: true }));
+      const way = routeArrows(16, 4);
+      arrows = way.map(r => new Polygon3DElement({ path: chevronAt(r, 1.7).map(([x, z]) => A(x, z, 1.5)), altitudeMode: 'RELATIVE_TO_GROUND', fillColor: DIM, strokeColor: '#ffffff', strokeWidth: 2, drawsOccludedSegments: true }));
       arrows.forEach(a => map.appendChild(a));
       let k = 0;
       wave = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : setInterval(() => {
         if (!S.mapOn || document.hidden) return;
         k = (k + 1) % 6;
-        arrows.forEach((a, i) => { const lit = i % 6 === k; if (lit !== !!a.lit) { a.lit = lit; a.fillColor = lit ? LIT : DIM; a.strokeColor = lit ? DIM : '#ffffff'; } });
+        arrows.forEach((a, i) => { const lit = way[i].i % 6 === k; if (lit !== !!a.lit) { a.lit = lit; a.fillColor = lit ? LIT : DIM; a.strokeColor = lit ? DIM : '#ffffff'; } });
       }, 220);
-      const R = S.layout.directions, xs = R.map(p => p[0]), zs = R.map(p => p[1]), mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
-      const V = { center: { ...geo.ll(...mid), altitude: GA }, range: Math.min(780, (isTall() ? 640 : 520) * fitFree(vw(), vh())),   // (below DETAIL_R: no name banner over the road)
-        tilt: 35, heading: isTall() ? geo.view : geo.north };
-      for (let i = 0; i < 4; i++) aim(V, mid);
+      // both ways, as large as fits between the panels and buttons
+      const P = routes().flat(), mid = [0, 1].map(k => (Math.min(...P.map(p => p[k])) + Math.max(...P.map(p => p[k]))) / 2), R = safeRect();
+      const box = id => { const b = document.getElementById(id)?.getBoundingClientRect(); return b?.width ? b : null; }, act = box('actions'), bar = box('mapbar');
+      if (!isTall() && act && bar) { R.r = Math.min(R.r, act.left - 14); R.b = bar.top - 14; }   // wide screens: beside the contact buttons, not above them
+      const V = { center: { ...geo.ll(...mid), altitude: GA }, range: 700, tilt: 35, heading: isTall() ? geo.view : geo.north };
+      for (let i = 0; i < 8; i++) {
+        const Q = P.map(p => project(...p, V)), x = Q.map(q => q.x), y = Q.map(q => q.y), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y);
+        V.range *= Math.min(1.5, Math.max(0.6, 1.08 * Math.max((x1 - x0) / (R.r - R.l), (y1 - y0) / (R.b - R.t))));
+        const m = project(...mid, V), ox = m.x - (x0 + x1) / 2, oy = m.y - (y0 + y1) / 2;   // the ways' middle on the screen, not on the ground
+        aim(V, mid, { l: R.l + ox, r: R.r + ox, t: R.t + oy, b: R.b + oy });
+      }
+      V.range = Math.min(V.range, maxRange());
+      wayRange = V.range;
       cam(V.center, V.range, V.tilt, V.heading);
     },
     heading: () => +map.heading || 0,

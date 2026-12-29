@@ -66,6 +66,7 @@ export function initMap(h) {
   // keep the map in step with the 3D view
   on('select', n => { if (GM) { GM.select(n); } });
   on('recolor', () => GM?.recolor());
+  on('plots', () => { try { GM?.draw(); } catch (e) { console.warn('[map] redraw:', e); } });   // block / separate plots
   on('mapNorthUp', () => GM?.northUp?.());
   // wandered off the site (or zoomed far out): a big "Back to site" button
   on('mapAway', away => { $('mapBack').hidden = !away; });

@@ -1,6 +1,7 @@
 // 2D satellite map (fallback when 3D Maps is not available): plot polygons in their colours.
 import { S, plot, statusOf, emit } from '../state.js';
 import { plotColor } from '../data/status.js';
+import { routes } from '../data/route.js';
 import { CAL, centre, svgLabel, labelList, areaBox, startLL, roadQuads } from './shared.js';
 
 /** sold plots are see-through, as on the 3D map (project.json colors.soldOpacityMap) */
@@ -41,10 +42,10 @@ export async function build2D(el, ctx) {
   const G = {
     kind: '2d',
     directions(v) {
-      route && route.setMap(null); route = null;
+      (route || []).forEach(l => l.setMap(null)); route = null;
       if (!v || !geo) return;
-      route = new Polyline({ map, path: P(S.layout.directions), strokeColor: '#1a73e8', strokeOpacity: 0.35, strokeWeight: 8, clickable: false, zIndex: 4, icons: [{ icon: { path: google.maps.SymbolPath.FORWARD_OPEN_ARROW, strokeColor: '#ffffff', strokeOpacity: 1, strokeWeight: 3, scale: 2.4 }, offset: '10px', repeat: '26px' }] });
-      const b = new google.maps.LatLngBounds(); P(S.layout.directions).forEach(p => b.extend(p)); map.fitBounds(b, 60);
+      route = routes().map(R => new Polyline({ map, path: P(R), strokeColor: '#1a73e8', strokeOpacity: 0.35, strokeWeight: 8, clickable: false, zIndex: 4, icons: [{ icon: { path: google.maps.SymbolPath.FORWARD_OPEN_ARROW, strokeColor: '#ffffff', strokeOpacity: 1, strokeWeight: 3, scale: 2.4 }, offset: '10px', repeat: '26px' }] }));
+      const b = new google.maps.LatLngBounds(); P(routes().flat()).forEach(p => b.extend(p)); map.fitBounds(b, 60);
     },
     heading: () => map.getHeading?.() || 0,
     northUp() { map.setHeading?.(0); },
@@ -74,7 +75,7 @@ export async function build2D(el, ctx) {
     },
     recolor() { S.layout.plots.forEach(p => { const pg = polys[p.n]; if (!pg) return; const s = sel === p.n; pg.setOptions({ fillColor: s ? '#ffd54a' : plotColor(p), fillOpacity: s ? 0.88 : fill(p), strokeColor: s ? '#ff7a00' : '#ffffff', strokeWeight: s ? 3 : 1, zIndex: s ? 3 : 2 }); }); },
     select(n) { sel = n; G.recolor(); },
-    flyPlot(n) { const p = plot(n); if (p && geo) { map.panTo(geo.ll(p.c[0], p.c[1])); map.setZoom(20); } },
+    flyPlot(n) { const p = n?.poly ? n : plot(n); if (p && geo) { map.panTo(geo.ll(p.c[0], p.c[1])); map.setZoom(20); } },
     jumpPlot(n) { G.flyPlot(n); },
     home() { if (geo) { const [cx, cz] = centre(); map.panTo(geo.ll(cx, cz)); map.setZoom(19); } },
     top() { if (geo) { const [cx, cz] = centre(); map.panTo(geo.ll(cx, cz)); map.setZoom(19); } },

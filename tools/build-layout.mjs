@@ -62,7 +62,8 @@ const status = {}, plots = rows.map(([n, dims, sqft, cent, facing, corner, road,
 }).sort((a, b) => a.n - b.n);
 if (plots.length !== 15) throw new Error('expected 15 plots, got ' + plots.length);
 
-// Plots 10 to 15 are sold as one bulk block (client's poster, December 2026): one plot, numbered 10, with its sites in `members`.
+// Plots 10 to 15 are sold as one bulk block (client's poster, December 2026): one plot, numbered 10, with its sites in `members`
+// and the six separate plots in `parts` (the site's top menu switches between the two).
 // Its sides are the outer sides of the six plots on the sheet: west 85.75 (15), north 39.25 (15), the step 84 - 63 = 21,
 // north 30 + 30 + 30 + 52 = 142 (14, 13, 12, 10), east 58 (30 of 10 + 28 of 11 up to the 5 x 5 ft corner cut),
 // south 42.75 + 30 + 30 + 30 + 47 = 179.75, given as 180 on the poster.
@@ -73,7 +74,7 @@ if (plots.length !== 15) throw new Error('expected 15 plots, got ' + plots.lengt
   if (Math.abs(a - parts.reduce((s, p) => s + p.area, 0)) > 0.1) throw new Error('bulk block: the outline does not match its plots');
   const labels = ['85.75', '39.25', '21', '142', '58', null, '180'];
   plots.splice(plots.findIndex(p => p.n === 10), 6, {
-    n: 10, members: parts.map(p => p.n), poly: D.map(m), area: a, c: P0(44.25 + 48, 54.5),
+    n: 10, members: parts.map(p => p.n), parts, poly: D.map(m), area: a, c: P0(44.25 + 48, 54.5),
     facing: ['South', 'East'], front: [r2(179.75 * F), r2(58 * F)], road: 'r23', roadFt: 24, corner: true,
     areaSqft: 12102, areaCent: 27.79, sheetLabels: labels.filter(Boolean), planSides: labels.map(v => (v ? +v : null)), sheetEdgeLabels: labels,
     bulk: {
@@ -122,10 +123,13 @@ const layout = {
     { k: 'residential', w: 5, pts: [px(860, 104), px(857, -85)] },
   ],
   // roads OpenStreetMap has without a name or as a minor road: `at` = a point on the road (layout metres)
-  mainRoads: [{ at: [14, 70.7], name: 'Pollachi Western Bypass – NH', dist: '70 m', k: 'primary', w: 9 }],
+  // label: false = drawn as a main road, but no name over it in the views (client, December 2026)
+  mainRoads: [{ at: [14, 70.7], name: 'Pollachi Western Bypass – NH', dist: '70 m', k: 'primary', w: 9, label: false }],
   buildings, grounds, treeLines, canal, ebLine, trees, scrub,
-  // Directions: from the NH 83 junction along the Western Bypass and the 30 ft road to the west entrance (layout metres)
-  directions: [[205, 73.5], [196.4, 77.2], [93.7, 82.9], [14, 70.7], [-62, 57.2], [-65, 26], [-65, 5.3], [-37, 5.3]],
+  // Directions (layout metres): from the NH 83 junction along the Western Bypass and the 30 ft road to the west entrance,
+  // and from NH 83 further north along road C and the 30 ft road to the north entrance (client, December 2026)
+  directions: [[[205, 73.5], [196.4, 77.2], [93.7, 82.9], [14, 70.7], [-62, 57.2], [-65, 26], [-65, 5.3], [-37, 5.3]],
+    [[292, -181], [176, -180.6], px(1170, 100), px(758, 106), [22.92, -88], [22.92, -14]]],
   commonUse: [],
   surroundings: [{ label: 'PAP Canal', p: px(800, 723), wide: true }, { label: 'Sakthi Convention Centre', p: px(1080, 446), wide: true },
     // read off the promoter's marked drone photo (tools/buildings.mjs; indicative). wide: also shown in the wide views
@@ -133,19 +137,18 @@ const layout = {
     { label: 'Subhash College Playground', p: px(215, 540), wide: true },
     { label: '30 ft Road', p: [-64.6, -22], wide: true, road: true }, ...landmarkNames],
   landmarkModels,
-  // the welcome arch over the 30 ft road, on the bypass side of the canal bridge; dir: the way in (client, December 2026)
-  gateArch: { at: [-63.6, 40.5], dir: [-0.095, -0.995], w: 9.1 },
+  // the welcome arch over the 30 ft road, just after the PAP Canal bridge when coming from the bypass, away from the plots;
+  // dir: the way in (client, December 2026)
+  gateArch: { at: [-64.8, 27.5], dir: [-0.095, -0.995], w: 9.1 },
   cameras: {
     // opening view: the site low and left of centre, with the convention centre and the highway in view (layout metres)
     aerial: { label: 'Aerial 3D', pos: [-40.8, 166.9, 102.2], target: [53.8, 0, -52.1],
       landscape: { pos: [-71, 189, 143.6], target: [25, 0, -12] } },   // wide screens: the site clear of the bottom buttons
-    directions: { label: 'Directions', pos: [-60, 150, 45], target: [65, 0, 45],   // phones: looking east along the bypass
-      landscape: { pos: [45, 165, 255], target: [62, 0, 35] } },
+    directions: { label: 'Directions', pos: [-90, 290, -50], target: [95, 0, -50],   // phones: looking east, both ways in view
+      landscape: { pos: [85, 330, 240], target: [85, 0, -45] } },
     top: cam('Top plan', [126, 27], [0, 114, 0.1]),
     available: cam('DTCP Block of 6 Plots', [92, 55], [-8, 52, 50]),
     entrance: cam('Entrance', [60, 14], [-42, 13, 3], 1),
-    arch: { label: 'Entrance arch', pos: [-59, 8, 53.5], target: [-64, 4.5, 38],   // phones stand back by themselves
-      landscape: { pos: [-52, 13, 74], target: [-64, 4.5, 38] } },   // from the bypass, at the canal bridge
     north: cam('From north', [126, 29], [0, 76, -62]),
     side: cam('From east', [126, 29], [82, 42, 0]),
     wide: cam('Neighbourhood', [126, 29], [-190, 210, 300]),

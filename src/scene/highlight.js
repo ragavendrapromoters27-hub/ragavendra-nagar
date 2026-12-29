@@ -1,6 +1,6 @@
 // The selected plot: raised yellow slab, orange outline, its number and side lengths in ft.
 import * as THREE from 'three';
-import { plot } from '../state.js';
+import { S, plot, statusOf } from '../state.js';
 import { root, label, invalidate, updateShadows } from './renderer.js';
 import { flatPoly, polyWalls } from './util.js';
 import { Y0, numberQuads, numberItem } from './plots.js';
@@ -27,8 +27,8 @@ export function showSelection(n) {
   o.renderOrder = 3;
   group.add(o);
   group.add(numberQuads([numberItem(p)], LIFT + 0.04));
-  // side lengths, just inside each edge (the CAD plan's figure where there is one: src/data/sides.js)
-  p.poly.forEach((a, k) => {
+  // side lengths (not on a sold plot), just inside each edge (the CAD plan's figure where there is one: src/data/sides.js)
+  if (!(S.hasStatus && statusOf(n) === 'sold')) p.poly.forEach((a, k) => {
     const b = p.poly[(k + 1) % p.poly.length], t = sideText(p, k);
     if (!t) return;
     const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, dx = p.c[0] - mx, dz = p.c[1] - mz, d = Math.hypot(dx, dz) || 1, w = Math.min(1.4, d * 0.45);

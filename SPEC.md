@@ -392,6 +392,8 @@ Google's own map buttons are hidden; the app's compass stays. On phones the butt
 |---|---|
 | Title | `Plot No. {n}`. A **sold** plot shows only this and a bold **SOLD OUT**: no details, buttons or note (client, December 2026) |
 | Bulk block | Plots 10 to 15 are one plot in `layout.json` (`n: 10`, `members`, `bulk { title, sites, rows }`; built in `tools/build-layout.mjs`): its name lies on the plot, it is gold (`colors.bulk`) in Status colours while available, the card shows `bulk.rows`, any of its site numbers finds it, and counts include every site (client, December 2026) |
+| Block / plots menu | Top menu **Bulk Block \| Plots 10 to 15** (`src/ui/plotTabs.js`): the same land as one block, or as its six plots (the block's `parts` in `layout.json`), each with its own number, sides, card and WhatsApp message; works in both views; `?tab=plots` opens on the plots and is part of their share links (client, December 2026) |
+| Main road names | No name over the Pollachi Western Bypass (`mainRoads[].label: false` in `tools/build-layout.mjs`); the NH 83 label shows the client's 300 m (`landmarks.highwayDist`) (client, December 2026) |
 | Layout roads on the map | Black with white centre lines (`colors.roadMap`) in Map View; asphalt picture in the 3D view (client, December 2026) |
 | Sold plots on the map | See-through in Map View, in every colour mode: the satellite photo or road map shows under a light tint (`colors.soldOpacityMap`, 0 = clear, 1 = solid; now 0.3). Solid in the 3D view (client, December 2026) |
 | Subtitle | `{facing} facing · Corner plot · {approvalShort}` |
@@ -589,10 +591,10 @@ screens a preset pulls back (up to 2.3×, entrance 1.5×) so the same area fits.
   **free part of the screen**: below the top bar and toolbar, above the plot card on phones, and left of the card on
   desktop. The opening view and Top view are centred the same way, so nothing important sits under a panel.
 - The camera is held within `areaRadiusM` of the site, and zooming out is capped; **Back to site** appears when away.
-- **Welcome arch** (`layout.json gateArch`, `scene/gateArch.js`): over the 30 ft road at the PAP Canal bridge, in both views.
+- **Welcome arch** (`layout.json gateArch`, `scene/gateArch.js`): blue, over the 30 ft road just after the PAP Canal bridge (coming from the bypass), away from the plots, in both views.
 - `openFirst`: the page opens on Map View (client, December 2026); without a key or GPS corners it opens on 3D View.
 - `mapType`: the map opens on `SATELLITE` (earth view); the Map / Satellite button switches to the road map and back.
-- **Directions** (chip in 3D View, button in Map View): moving arrows along `layout.json directions`, from NH 83 to the entrance.
+- **Directions** (chip in 3D View, button in Map View): moving arrows along `layout.json directions` (a list of ways): from NH 83 along the bypass to the west entrance, and from NH 83 along the north road to the north entrance (client, December 2026).
 - The layout model is exported from the Three.js scene as a **GLB data URL** (core glTF only: Google accepts no
   extensions), anchored at the layout centre, in the current plot colours. Google only loads a model while its anchor
   is on screen, so:

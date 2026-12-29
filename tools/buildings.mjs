@@ -15,7 +15,8 @@ const HOUSES = [
   [584, 533, 614, 558, 1, '#aeaaa2', CONC],
   // (this compound is set 12 px north of the photo: the plan puts the entrance road, and so road B, a little further north)
   [352, 595, 366, 636, 1, WHITE, '#eef1f4', 'shed'], [386, 593, 405, 636, 1, WHITE, '#eef1f4', 'shed'], [407, 588, 444, 636, 1, '#e4e0d8', CONC], [445, 615, 484, 636, 1, '#e4e0d8', CONC],
-  [398, 680, 436, 728, 2, '#f3efe6', CONC], [437, 690, 480, 726, 1, '#dcdadb', '#b9bcc4'],
+  // (the second one stands 29 px north of the photo, at the corner of the 30 ft road and road B, so the welcome arch is seen clearly: client, December 2026)
+  [398, 680, 436, 728, 2, '#f3efe6', CONC], [439, 661, 482, 697, 1, '#dcdadb', '#b9bcc4'],
   // between the west road and the 30 ft road
   [641, 436, 674, 453, 2, '#e7c9c2', CONC], [678, 387, 708, 420, 2, '#8edcd2', CONC], [713, 381, 748, 418, 2, '#a6e0d6', CONC],
   [700, 425, 748, 446, 2, '#5fcfd0', '#8db9c4'], [641, 460, 670, 478, 2, '#eed3cc', CONC], [682, 463, 694, 474, 1, '#e8c0b8', '#a83038'], [701, 453, 732, 476, 2, '#f3c65a', WHITE],

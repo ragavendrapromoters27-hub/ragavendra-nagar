@@ -15,6 +15,7 @@ export function validateLayout(L) {
   (L.plots || []).forEach((p, i) => {
     const id = `plot #${i} (n=${p && p.n})`;
     if (p.members && !(Array.isArray(p.members) && p.members.includes(p.n) && p.members.every(Number.isInteger))) e.push(`${id}: members must be plot numbers, its own included`);
+    if (p.parts && !(Array.isArray(p.parts) && p.parts.length === p.members?.length && p.parts.every(q => p.members.includes(q.n) && isPoly(q.poly) && q.area > 0 && isPt(q.c) && Array.isArray(q.facing) && Array.isArray(q.front)))) e.push(`${id}: parts must be the full plots of its members`);
     if (!Number.isInteger(p.n) || p.n < 1) e.push(`${id}: n must be a positive whole number`);
     if (seen.has(p.n)) e.push(`${id}: duplicate plot number`);
     seen.add(p.n);

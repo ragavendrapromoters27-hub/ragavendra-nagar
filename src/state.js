@@ -14,6 +14,8 @@ export const S = {
   mode: 'size',        // colour mode: facing | status | size
   sel: null,           // selected plot number
   mapOn: false,
+  split: false,        // the block shown as its separate plots (ui/plotTabs.js)
+  block: null,         // the bulk block
   plotsByN: new Map(),
   qs: new URLSearchParams(location.search),
   isTouch: matchMedia('(pointer:coarse)').matches,

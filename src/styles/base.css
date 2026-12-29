@@ -72,6 +72,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .tseg button.on { background: var(--acc); color: #fff; text-shadow: none; box-shadow: 0 1px 4px rgba(0, 0, 0, .2); }
 .tseg button:disabled { opacity: .45; cursor: not-allowed; }
 #views { margin-right: auto; }   /* phones: view switch on the left, colours on the right of the same row */
+/* Bulk Block | Plots 10 to 15: phones: a second row, on the left; desktop: first in the row */
+#plotTabs { margin-right: auto; }
+#plotTabs[hidden] { display: none; }
 /* colour key: its own line under the buttons, right-aligned, in a see-through box like the buttons */
 #legend { flex-basis: 100%; display: flex; justify-content: flex-end; pointer-events: none; }
 .lgbox { max-width: 100%; padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, .5); border: 1px solid rgba(255, 255, 255, .7); backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2); box-shadow: 0 2px 10px rgba(20, 30, 50, .16); pointer-events: auto; }
@@ -88,8 +91,9 @@ body.sheet-up #legend { visibility: hidden; }
 .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
 
 /* compass + rotate button */
-#compass { position: absolute; right: 10px; top: calc(var(--topH) + var(--sat) + 126px); width: 52px; height: 52px; border-radius: 50%; background: #fff; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, .12); z-index: 5; }
+#compass { position: absolute; right: 10px; top: calc(var(--topH) + var(--sat) + 136px); width: 52px; height: 52px; border-radius: 50%; background: #fff; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, .12); z-index: 5; }
 #compass svg { width: 100%; height: 100%; }
+@media (max-width: 345px) { #compass { top: calc(var(--topH) + var(--sat) + 180px); } }   /* one more row of buttons there */
 #rotBtn { position: absolute; right: 12px; bottom: calc(var(--peek) + var(--sab) + 54px); width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, .12); z-index: 5; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--ink); }
 #rotBtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #rotBtn:active { background: var(--acc); color: #fff; border-color: transparent; }
@@ -155,8 +159,9 @@ body.map-mode #lmk, body:not(.map-mode) #lmkMap, body.sheet-up .lmkbox, body.car
   #top { right: auto; width: 380px; left: 12px; top: 12px; border-radius: 16px; border: 1px solid var(--line); padding: 12px 12px 12px 14px; }
   #infoBtn { display: grid; }
   #findBox { width: 380px; right: auto; left: 12px; top: calc(var(--topH) + 30px); }
-  #tr { left: auto; top: 12px; right: 12px; }
-  #views { margin-right: 0; }
+  #tr { left: auto; top: 12px; right: 12px; max-width: calc(100vw - 416px); }
+  #views, #plotTabs { margin-right: 0; }
+  #plotTabs { order: -1; }
   .tseg button { padding: 8px 13px; font-size: 13px; }
   #compass { top: auto; bottom: 16px; right: 16px; width: 60px; height: 60px; }
   #rotBtn { top: auto; bottom: 24px; right: 88px; }   /* beside the compass */

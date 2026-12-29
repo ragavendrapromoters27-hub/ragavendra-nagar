@@ -6,6 +6,7 @@ import { root, label } from './renderer.js';
 import { textures, textTex } from './textures.js';
 import { V3, polyArea } from './util.js';
 import { Y0 } from './plots.js';
+import { archAtEntrance } from './gateArch.js';
 
 /** brand colour from project.json; neutral grey if none is set */
 const acc = () => S.project.colors?.accent || '#5a5f6a';
@@ -16,9 +17,9 @@ export function buildEntrance() {
   if (L.northEntrance) root.add(label('Entrance', 'dir', V3(L.northEntrance[0], 4, L.northEntrance[1] - 4), 900));   // the second way in
   if (S.project.scene?.wall) buildWall();
   const A = S.project.scene?.arch;
-  if (!A) {                                   // no arch on this layout: just the name tag
+  if (!A) {                                   // just the name tag, above the welcome arch if there is one (gateArch.js)
     const [dx, dz] = L.entranceDir || [0, 1];
-    root.add(label('Entrance', 'dir', V3(L.entrance[0] - dx * 4, 4, L.entrance[1] - dz * 4), 900));
+    root.add(label('Entrance', 'dir', V3(L.entrance[0] - dx * 4, archAtEntrance() ? 12.5 : 4, L.entrance[1] - dz * 4), 900));
     return;
   }
   // The whole arch stands inside the road: the plots on either side run right up to the road edge,

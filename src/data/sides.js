@@ -17,8 +17,8 @@ export function sideText(p, k) {
   if (p.sheetEdgeLabels?.[k]) return p.sheetEdgeLabels[k];        // as typed in the client's sheet
   if (!p.planSides) return fmt1(ft(m));
   const v = p.planSides[k];
-  if (v == null && p.bulk) return null;   // the corner cut
-  return fmtFt(v != null ? v : Math.round(ft(m) * 2) / 2);
+  if (v == null) return null;   // the corner cut: not on the client's sheet
+  return fmtFt(v);
 }
 
 /** Every side in order around the plot, for the card: ["45", "30", "45", "30"] (the client's sheet order, if any). */

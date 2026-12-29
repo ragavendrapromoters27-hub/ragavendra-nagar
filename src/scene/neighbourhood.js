@@ -283,10 +283,10 @@ function buildLabels(N, { site, dist }) {
   if (hw.length) {
     const name = LM.highwayName || hw.map(r => r.name).sort((a, b) => b.length - a.length)[0];
     const p = nearest(hw.map(r => nearest(r.pts)));
-    put(name, 'road main', p, 2, { arrow: LM.highwayArrow !== false });
+    put(name, 'road main', p, 2, { arrow: LM.highwayArrow !== false, dist: LM.highwayDist });
   }
   // the main roads named by the promoter (layout.json mainRoads)
-  (N.roads || []).filter(r => r.named).forEach(r => put(r.name, 'road main', nearest(r.pts), 2, { arrow: LM.highwayArrow !== false, dist: r.dist }));
+  (N.roads || []).filter(r => r.named && r.label !== false).forEach(r => put(r.name, 'road main', nearest(r.pts), 2, { arrow: LM.highwayArrow !== false, dist: r.dist }));
   const places = [...(N.places || [])].sort((a, b) => (a.k === 'village' ? 0 : 1) - (b.k === 'village' ? 0 : 1));
   places.forEach(p => {
     if ((LM.hide || []).some(h => String(h).toLowerCase() === String(p.t).toLowerCase())) return;   // left out on request

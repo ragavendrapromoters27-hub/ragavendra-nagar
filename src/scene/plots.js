@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { S } from '../state.js';
 import { plotColor } from '../data/status.js';
-import { root, invalidate, camera, controls, beforeRender } from './renderer.js';
+import { root, invalidate, updateShadows, camera, controls, beforeRender } from './renderer.js';
 import { textures, stripeTex, canvasTex } from './textures.js';
 import { bbox, polyArea } from './util.js';
 
@@ -82,6 +82,15 @@ export function buildPlots() {
   root.add(buildNumbers(plots));
   recolor();
   return topMesh;
+}
+
+/** the block and its separate plots swapped (ui/plotTabs.js): the plots drawn again */
+export function rebuildPlots() {
+  ['plots', 'kerbs', 'plotLines', 'plotNumbers'].forEach(k => { const o = root.getObjectByName(k); if (o) { root.remove(o); o.geometry.dispose(); o.material.dispose(); } });
+  ranges.clear();
+  hover = null;
+  buildPlots();
+  updateShadows();
 }
 
 /* ---- plot numbers: one mesh of digit quads from a 10-glyph atlas, lying flat on each plot, upright to the north.

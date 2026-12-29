@@ -20,6 +20,7 @@ import { renderLegend } from './ui/legend.js';
 import { initChips } from './ui/chips.js';
 import { initCompass } from './ui/compass.js';
 import { initViewSwitch } from './ui/viewSwitch.js';
+import { initPlots, initPlotTabs } from './ui/plotTabs.js';
 import { initActions } from './ui/actions.js';
 import { initHighlights } from './ui/highlights.js';
 import { initInvest } from './ui/invest.js';
@@ -104,7 +105,7 @@ async function boot() {
     return;
   }
   Object.assign(S, data);
-  S.layout.plots.forEach(p => (p.members || [p.n]).forEach(n => S.plotsByN.set(n, p)));   // a site of a bulk block leads to the block
+  initPlots();
   S.hasStatus = Object.values(S.status).some(v => v !== 'available');
   theme(S.project);
 
@@ -134,6 +135,11 @@ async function boot() {
     else { stopOrbit(); jumpCam('aerial'); emit('camera', 'aerial'); }
   };
   initViewSwitch({ setMap: switchView, available: mapAvailable() });
+  initPlotTabs({
+    onSwitch: () => { deselect(); closeCard(); emit('closePopups'); if (!isDesktop()) setSheet('peek'); },
+    show: b => { stopOrbit(); S.mapOn ? flyPlotOnMap(b) : flyToPlot(b); emit('camera', null); },
+  });
+  on('plots', renderLegend);
   initCompass();
   initFind(select);
   renderLegend();

@@ -400,6 +400,7 @@
     "bulk": "#dba514",
     "bulkMap": "#f0cf4a",
     "soldOpacityMap": 0.3,
+    "gateArch": "#1976d2",
     "roadMap": "#0c0c0e",
     "status": {
       "available": "#46b04a",
@@ -427,7 +428,8 @@
     "ground": "earth"
   },
   "landmarks": {
-    "highwayName": "NH 83 Green Field Highway – Pollachi to Dindigul",
+    "highwayName": "Pollachi – Coimbatore NH",
+    "highwayDist": "300 m",
     "highwayArrow": true,
     "placeArrows": false,
     "railArrow": false,

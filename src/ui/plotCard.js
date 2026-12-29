@@ -12,6 +12,7 @@ export const plotUrl = n => {
   const u = new URL(location.href);
   u.search = ''; u.hash = '';
   if (n != null) u.searchParams.set('plot', n);
+  if (S.split) u.searchParams.set('tab', 'plots');
   return u.href;
 };
 
