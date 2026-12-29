@@ -74,9 +74,42 @@ export function numbersURL(turn = 0) {
   scene.updateMatrixWorld(true);
   const o = root.getObjectByName('plotNumbers');
   if (!o) return null;
-  const t = turned(o, turn), url = glbDataURL(writeGLB([{ mesh: t, matrices: [raised(t)] }], origin(), lift));
+  const url = glbDataURL(writeGLB([turned(o, turn), ...roadNames(turn)].map(t => ({ mesh: t, matrices: [raised(t)] })), origin(), lift));
   numCache.set(key, url);
   return url;
+}
+
+/** The names of the layout's own roads ("24 ft Road") painted along them, upright for the way the map is facing.
+    A plain patch in the road's colour under each keeps the centre line from running through the letters. */
+function roadNames(turn = 0) {
+  const a = (turn * Math.PI) / 2, Ux = Math.round(Math.sin(a)), Uz = -Math.round(Math.cos(a));   // "up" on the screen, in layout x / z
+  const FONT = 'bold 100px "Segoe UI", Arial, sans-serif', H = 112, out = [];
+  (S.layout.roads || []).forEach(r => {
+    let A = null, B = null, L = 0;   // the longest straight piece
+    r.pts.forEach((b, i) => { const p = r.pts[i - 1], l = p ? Math.hypot(b[0] - p[0], b[1] - p[1]) : 0; if (l > L) { L = l; A = p; B = b; } });
+    if (!r.name || L < 10) return;
+    let W = 0;
+    canvasTex(8, 8, x => { x.font = FONT; W = Math.ceil(x.measureText(r.name).width) + 24; });
+    const tex = canvasTex(W, H, x => { x.font = FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffffff'; x.fillText(r.name, W / 2, H / 2 + 4); });
+    tex.userData.rawForMap = true;
+    let rx = (B[0] - A[0]) / L, rz = (B[1] - A[1]) / L;
+    const d = rz * Ux - rx * Uz;
+    if (d < -1e-3 || (Math.abs(d) <= 1e-3 && rx * Ux + rz * Uz < 0)) { rx = -rx; rz = -rz; }
+    const hh = Math.min(r.w * 0.42, (L * 0.45 * H) / W), hw = (hh * W) / H, mx = (A[0] + B[0]) / 2, mz = (A[1] + B[1]) / 2;
+    const flat = (y, material) => {
+      const g = new THREE.BufferGeometry(), at = (u, v) => [mx + rx * hw * u + rz * hh * v, y, mz + rz * hw * u - rx * hh * v];
+      g.setAttribute('position', new THREE.Float32BufferAttribute([...at(-1, -1), ...at(1, -1), ...at(1, 1), ...at(-1, 1)], 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+      g.setIndex([0, 1, 2, 0, 2, 3]);
+      g.computeVertexNormals();
+      const m = new THREE.Mesh(g, material);
+      m.userData.flatText = true;
+      out.push(m);
+    };
+    flat(0.2, new THREE.MeshStandardMaterial({ color: S.project.colors?.roadMap || '#2b3038', roughness: 1, side: THREE.DoubleSide }));
+    flat(0.4, new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, transparent: true, side: THREE.DoubleSide }));
+  });
+  return out;
 }
 
 /** sold plots are see-through on the map: the photo or road map under them shows, with a light tint of their colour */
