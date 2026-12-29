@@ -28,6 +28,12 @@ const approvalOf = n => (S.project.approvals || []).find(a => (a.plots || []).in
 
 const facingList = p => p.facing.filter((f, i) => i === 0 || p.front[i] >= 3);
 
+/** one big figure of the card with its caption (HTML in, already escaped) */
+const tile = (big, cap, cls = '') => `<div class="${cls}"><b>${big}</b><span>${cap}</span></div>`;
+/** red arrow pointing the way the plot faces (north up) */
+const TURN = { North: 0, East: 90, South: 180, West: 270 };
+const arrow = f => (f in TURN ? `<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${TURN[f]}deg)"><path fill="#d32f2f" d="M12 2 4.5 10.5H9V22h6V10.5h4.5z"/></svg>` : '');
+
 export function showPlot(n) {
   const p = plot(n);
   if (!p) return;
@@ -41,22 +47,26 @@ export function showPlot(n) {
     $('cWa').hidden = $('cShare').hidden = true;
     return open();
   }
-  $('cSub').textContent = [p.bulk ? p.bulk.sites : '', !p.bulk && facingList(p)[0] ? `${facingList(p)[0]} facing` : '', corner && !p.bulk ? 'Corner plot' : '', approvalOf(n).approval || P.approvalShort || ''].filter(Boolean).join(' · ');
   const C = P.colors?.status || {};
-  const rows = [];
-  if (S.hasStatus) rows.push(['Status', `<span class="stp" style="background:${esc((p.bulk && st === 'available' && P.colors?.bulk) || C[st] || '#ddd')}">${esc(statusName(n))}</span>`]);
-  if (approvalOf(n).layout && !p.bulk) rows.push(['Layout', esc(approvalOf(n).layout)]);
-  rows.push(['Area (approx.)', esc(areaText(p.area, p.areaSqft, p.areaCent))]);
-  if (p.bulk) rows.push(...p.bulk.rows.map(r => r.map(esc)));
-  else {
-    rows.push(['Sides (ft)', esc(sideTexts(p).join(' × '))]);
-    rows.push(['Facing', esc(facingList(p).join(', ') || '—')]);
-    const fr = frontText(p);
-    if (fr) rows.push(['Main frontage', `${fr.exact ? '' : '≈ '}${fr.text} ft`]);
+  const badge = S.hasStatus ? `<span class="stp" style="background:${esc((p.bulk && st === 'available' && P.colors?.bulk) || C[st] || '#ddd')}">${esc(statusName(n))}</span>` : '';
+  $('cSub').innerHTML = badge + esc([p.bulk ? p.bulk.sites : '', corner && !p.bulk ? 'Corner plot' : '', approvalOf(n).approval || P.approvalShort || ''].filter(Boolean).join(' · '));
+  // the figures buyers ask for first, large: cents, facing (or the block's frontages), dimensions
+  const rows = [], area = p.areaCent != null ? tile(`${p.areaCent} <small>cents</small>`, esc(areaText(p.area, p.areaSqft, p.areaCent).split(' · ')[0]))
+    : tile(esc(areaText(p.area).split(' · ')[1]), esc(areaText(p.area).split(' · ')[0]));
+  let top;
+  if (p.bulk) {
+    const front = p.bulk.rows.filter(([k]) => / frontage$/.test(k));
+    top = area + front.map(([k, v]) => { const [len, road] = v.split(' · '); return tile(esc(len), esc(k) + (road ? `<br>${esc(road)}` : '')); }).join('');
+    rows.push(...p.bulk.rows.filter(r => !front.includes(r)).map(r => r.map(esc)));
+  } else {
+    const F = facingList(p), fr = frontText(p);
+    top = area + tile(F.map(f => arrow(f)).join('') + esc(F.join(' & ') || '—'), 'Facing', 'face')
+      + tile(sideTexts(p).map(t => `<span>${esc(t)}</span>`).join('<i>×</i>') + ' <small>ft</small>', 'Dimensions', sideTexts(p).join('').length > 11 ? 'dims long' : 'dims');
+    if (fr) rows.push(['Main frontage', `${fr.exact ? '' : '≈ '}${esc(fr.text)} ft`]);
     rows.push(['Abutting road', esc(roadText(p))]);
   }
-  $('cTab').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
-  $('cTab').classList.toggle('tight', !!p.bulk);
+  $('cTab').innerHTML = `<tr><td colspan="2" class="tiles"><div class="ptiles${p.bulk ? ' three' : ''}">${top}</div></td></tr>` + rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+  $('cTab').classList.add('tight');
   $('cWaText').textContent = 'Enquire on WhatsApp';
   $('cWa').hidden = false;
   $('cShare').hidden = false;

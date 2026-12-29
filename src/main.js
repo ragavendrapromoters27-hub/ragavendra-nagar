@@ -10,9 +10,8 @@ import { loadAll } from './data/load.js';
 import { buildScene } from './scene/index.js';
 import { recolor } from './scene/plots.js';
 import { showSelection, clear as clearSelection } from './scene/highlight.js';
-import * as THREE from 'three';
-import { flyToPlot, panToPlot, jump as jumpCam, stopOrbit } from './scene/cameras.js';
-import { setViewOffsetFn, resize, camera } from './scene/renderer.js';
+import { flyToPlot, jump as jumpCam, stopOrbit } from './scene/cameras.js';
+import { setViewOffsetFn, resize } from './scene/renderer.js';
 import { initTopbar } from './ui/topbar.js';
 import { initFind } from './ui/findPlot.js';
 import { initLayers } from './ui/layers.js';
@@ -43,7 +42,7 @@ function theme(P) {
 }
 
 /** Select a plot everywhere (3D highlight, card, map, URL). */
-function select(n, { fly = false } = {}) {
+function select(n) {
   if (!plot(n)) return;
   n = plot(n).n;
   S.sel = n;
@@ -52,21 +51,10 @@ function select(n, { fly = false } = {}) {
   emit('select', n);
   try { history.replaceState(null, '', plotUrl(n) + location.hash); } catch { /* file:// */ }
   if (!isDesktop()) setSheet('peek');
-  if (fly) S.mapOn ? flyPlotOnMap(n) : flyToPlot(plot(n));
-  else if (!S.mapOn) keepInView(plot(n));
-}
-
-/** If the plot is hidden under the card or panels (or off-screen), slide the 3D view so it sits in the open part. */
-function keepInView(p) {
-  const v = new THREE.Vector3(p.c[0], 0, p.c[1]).project(camera);
-  const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
-  let l = 0, r = innerWidth, t = $('top').getBoundingClientRect().bottom, b = innerHeight;
-  if (isDesktop()) {
-    if (!document.body.classList.contains('side-hidden')) l = 404;
-    r -= 352; b -= 84;
-  } else { b -= $('card').offsetHeight; t = Math.max(t, $('tr').getBoundingClientRect().bottom); }
-  const mx = (r - l) * 0.15, my = (b - t) * 0.15;
-  if (v.z > 1 || x < l + mx || x > r - mx || y < t + my || y > b - my) panToPlot(p);
+  // every tap brings the plot into focus: close up, in the part of the screen the card leaves free
+  stopOrbit();
+  S.mapOn ? flyPlotOnMap(n) : flyToPlot(plot(n));
+  emit('camera', null);
 }
 
 function deselect() {
@@ -121,7 +109,7 @@ async function boot() {
   initPromo();
   on('mode', () => { recolor(); renderLegend(); emit('recolor'); });
   initLayers();
-  initMap({ onPlot: (n, fly) => select(n, { fly }), onCommon: id => { deselect(); showCommon(id); } });
+  initMap({ onPlot: n => select(n), onCommon: id => { deselect(); showCommon(id); } });
   initChips();
   // Switching between 3D View and Map View starts the other view afresh: every popup closes (plot card,
   // Locality, Highlights, Offers form, and on phones the DTCP Details sheet) and the view goes back to its
@@ -154,7 +142,7 @@ async function boot() {
   const n = parseInt(S.qs.get('plot'), 10);
   $('loading').style.opacity = '0';
   setTimeout(() => $('loading').remove(), 450);
-  if (plot(n)) setTimeout(() => select(n, { fly: true }), 350);
+  if (plot(n)) setTimeout(() => select(n), 350);
   // map.json "openFirst": the page opens on Map View (when the map can be shown); ?view=3d or ?view=map overrides it
   const view = S.qs.get('view');
   if (view === 'map' || (view !== '3d' && S.map.openFirst && mapAvailable())) setMap(true);

@@ -397,6 +397,7 @@ Google's own map buttons are hidden; the app's compass stays. On phones the butt
 | Layout roads on the map | Black with white centre lines (`colors.roadMap`) in Map View; asphalt picture in the 3D view (client, December 2026) |
 | Sold plots on the map | See-through in Map View, in every colour mode: the satellite photo or road map shows under a light tint (`colors.soldOpacityMap`, 0 = clear, 1 = solid; now 0.3). Solid in the 3D view (client, December 2026) |
 | Subtitle | `{facing} facing · Corner plot · {approvalShort}` |
+| Look | Status pill under the title, then big bold tiles: cents, facing (red arrows, north up), dimensions; the block: cents and its two frontages. The rows below hold only what the tiles do not. Every tap on a plot moves the view close up to it (client, December 2026) |
 | Status | coloured pill (only when status data exists) |
 | Area (approx.) | `area_m2 × 10.7639` sq.ft · `sq.ft ÷ 435.6` cents; for an available plot in `plot-sheet.json`, the sheet's sq.ft and cents as given (`1,691.25 sq.ft · 3.883 cents`) |
 | Sides (ft) | `a × b × c × d`: the sheet's sides (available plots), else the CAD plan's figures, else the drawn lengths (section 9.1) |

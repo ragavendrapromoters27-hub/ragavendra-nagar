@@ -268,8 +268,8 @@ function sideLengthQuads(p, turn = 0) {
   p.poly.forEach((a, k) => { const b = p.poly[(k + 1) % p.poly.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); L >= 3 && E.push({ a, b, L, t: sideText(p, k) }); });
   const RW = 280, RH = 72;
   const tex = canvasTex(RW, RH * E.length, x => {
-    x.font = 'bold 58px "Segoe UI", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
-    E.forEach((e, i) => { const t = `${e.t} ft`, cy = i * RH + RH / 2 + 3; x.lineWidth = 10; x.strokeStyle = '#fff'; x.strokeText(t, RW / 2, cy); x.fillStyle = '#7a2e00'; x.fillText(t, RW / 2, cy); });
+    x.font = '900 62px "Segoe UI", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+    E.forEach((e, i) => { const t = `${e.t} ft`, cy = i * RH + RH / 2 + 3; x.lineWidth = 10; x.strokeStyle = '#fff'; x.strokeText(t, RW / 2, cy); x.fillStyle = '#0b2a5b'; x.fillText(t, RW / 2, cy); });
   });
   tex.userData.rawForMap = true;
   const pos = [], uv = [], idx = [], y = 0.82, [cx, cz] = p.c;
@@ -278,7 +278,7 @@ function sideLengthQuads(p, turn = 0) {
     let rx = (b[0] - a[0]) / L, rz = (b[1] - a[1]) / L;
     const d = rz * Ux - rx * Uz;   // its "up" (rz, -rx) against the screen's up
     if (d < -1e-3 || (Math.abs(d) <= 1e-3 && rx * Ux + rz * Uz < 0)) { rx = -rx; rz = -rz; }
-    const ux = rz, uz = -rx, hw = Math.min(p.bulk ? 6 : 3.6, L * 0.42), hh = (hw * RH) / RW;
+    const ux = rz, uz = -rx, hw = Math.min(p.bulk ? 6 : 4.4, L * 0.46), hh = (hw * RH) / RW;
     let mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
     const ix = cx - mx, iz = cz - mz, id = Math.hypot(ix, iz) || 1;
     mx += (ix / id) * (hh + 0.55); mz += (iz / id) * (hh + 0.55);
